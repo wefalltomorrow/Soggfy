@@ -1874,3 +1874,29 @@ outputs/Soggfy-run217-mp3-evidence.json. These checks establish CI/package
 provenance for the offline inspector changes; they do not establish spectral
 reconstruction, recording completeness, live-client acceptance, or production
 capture readiness. PR #64 remains open and unmerged.
+
+## Live desktop recheck — November 29, 2026
+
+A resumed live check was attempted against the installed Windows Spotify client
+after CI/package run 294 passed. The client exposed
+`xpui.app.spotify.com/index.html` (the modern UI) on playlist `Trial Stuff`;
+the Classic-only `Generate M3U` action and save dialog were not available.
+Pressing `Soggfy settings` produced no visible change. The player showed
+`Cry for You` paused at 0:02, so playback-identity, track-transition,
+capture-completion, ad/DJ isolation, exact-instance skip, and save-dialog checks
+were not exercised.
+
+`Soggfy.log` shows configuration enabled at 12:40:21Z and changed to
+`enabled=0 downloads=0` at 12:45:22Z. Its last successful `publish_done` is
+historical (`TOTO - Africa`, 12:24:01Z), before this resumed check. Diagnostics
+continued with metadata and modern-UI/disk-index messages through 12:48:00Z;
+neither log contains an explicit callback-drain or shutdown marker, so callback
+teardown acceptance is still unverified. Historical captures are not counted as
+new test results.
+
+Spotify was closed on November 29, 2026, and all 10 pre-test snapshot files
+listed in `outputs/live-test-preinstall-294/manifest.json` were restored to
+their recorded source paths and verified against their original lengths and
+SHA-256 hashes. This records the live test outcome; CI/package success does not
+equal live-client acceptance. PR #64 remains open and unmerged; release remains
+a separate gate.
