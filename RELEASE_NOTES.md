@@ -1,5 +1,21 @@
 # Soggfy v3.0.0-rc.88 - Classic export bounds and safe failed-write cleanup
 
+## November 29 run 291 CI and package verification
+
+Documentation-only commit 0fc997b58162fc0ba2be8d9807565c76f3361905 passed all
+four jobs in [CI run 291](https://github.com/wefalltomorrow/Soggfy/actions/runs/46250153861).
+Artifact 15306202639 is 3,347,886 bytes (SHA-256
+19589cf37e68587b2ebd75831c95bc3bbe50385e69d48cb7a3040a162613fe2a) and contains
+the 3,350,131-byte RC88 package (SHA-256
+277584e6df2a7a60a8cdeffeeb89dbf9d959619598bd165cc574f006cad32805). Independent
+verification passed outer and inner ZIP integrity, safe paths, all seven
+manifest hashes, required contents, AMD64/PE32+ imports, and all 27 packaged
+source/text comparisons against the exact commit and parent. The release DLL
+and launcher binaries match run 290. Verification details are in
+outputs/verify_run291_independent.py and
+outputs/Soggfy-run291-package-evidence.json. This CI artifact was not installed
+or published as a release.
+
 ## November 29 run 290 CI and package verification
 
 The documentation-only PR-head commit f28e3c99ceafc0ab7dde9ce8f8fbe7cd685fd4be

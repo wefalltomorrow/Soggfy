@@ -1,6 +1,24 @@
 # Engineering milestones
 
-## November 29 run 290: current PR-head CI and independent package verification
+## November 29 run 291: exact-head CI and independent package verification
+
+Documentation-only commit 0fc997b58162fc0ba2be8d9807565c76f3361905, parented
+by documentation commit f28e3c99ceafc0ab7dde9ce8f8fbe7cd685fd4be, passed all
+four jobs in [CI run 291](https://github.com/wefalltomorrow/Soggfy/actions/runs/46250153861):
+native tests, both seeded sanitizer campaigns, and Windows release/package checks.
+Artifact 15306202639 is 3,347,886 bytes (SHA-256
+19589cf37e68587b2ebd75831c95bc3bbe50385e69d48cb7a3040a162613fe2a) and contains
+the 3,350,131-byte RC88 package (SHA-256
+277584e6df2a7a60a8cdeffeeb89dbf9d959619598bd165cc574f006cad32805). Independent
+verification passed outer and inner ZIP integrity, safe paths, all seven
+manifest hashes, required contents, AMD64/PE32+ import checks, and all 27
+packaged source/text comparisons against the exact head and parent. All three
+release binaries match run 290. Evidence is preserved in
+outputs/verify_run291_independent.py and
+outputs/Soggfy-run291-package-evidence.json. This artifact was not installed or
+published as a release.
+
+## November 29 run 290: PR-head CI and independent package verification
 
 Documentation-only PR-head commit f28e3c99ceafc0ab7dde9ce8f8fbe7cd685fd4be,
 parented by functional source commit 7e981f1c3849782f25cec56a00c20129b125730a,
