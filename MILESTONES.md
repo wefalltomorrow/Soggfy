@@ -1,5 +1,25 @@
 # Engineering milestones
 
+## November 29 run 297: exact-head CI and independent package verification
+
+The current PR head, fdf4ffabe6e96f83e188becd86b3460252387e69, passed all
+four jobs in [CI run 297](https://github.com/wefalltomorrow/Soggfy/actions/runs/46270196242):
+native tests, both seeded 20,000-iteration ASan/UBSan campaigns, and Windows
+regression/build/package checks. The Actions artifact (ID 15313718707) is
+3,351,731 bytes (SHA-256
+40e88406db07139a437909441c8ba8f00c5a12f00f6133575c6d322edb8d5815) and
+contains the 3,353,946-byte RC88 package (SHA-256
+ba4a6b4bca5d25490b365530c0be5a453e332f85dea1e7439f8fb5a4f5c8daaf).
+Independent verification passed outer and inner ZIP integrity, safe paths, all
+seven manifest hashes, required content, validation-helper binding, AMD64
+PE32+ imports, exact head/parent checks, and all 27 packaged source/text
+comparisons. All three release binaries match run 294 byte-for-byte. The
+functional source tested in run 294 is unchanged; run 297 covers later
+documentation-only commits. Evidence is preserved in
+outputs/verify_run297_independent.py and
+outputs/Soggfy-run297-package-evidence.json. This CI candidate is not an
+official release.
+
 ## November 29 run 294: code CI and independent package verification
 
 Functional source commit d5d23b4a2e13fe4dd012c617ab5b3355b351900c passed all
