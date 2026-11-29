@@ -1,18 +1,24 @@
 # Engineering milestones
 
-## November 29 near-end pause transition fix
+## November 29 run 289: near-end transition fix and verified package
 
-The submitted live trace showed a track ending at 318 seconds with its last
-paused sample at 317.606 seconds. That correctly recorded a near-end pause,
-but a transition to the next identity 394 ms later was rejected because the
-confirmation threshold allowed only 300 ms of terminal-position lag. Updated
-the pending near-end confirmation window to allow 500 ms and added regressions
-for the observed 394 ms transition and a 600 ms early pause that must remain
-ineligible. The focused history test and full Windows native regression suite
-pass locally. This source change is awaiting push, CI, and exact-package
-verification; no package containing it has been installed. After CI, retest
-complete capture across this transition and continue the outstanding pinned
-Spotify checks. PR merge and official release remain separate gates.
+The submitted trace showed a track ending at 318 seconds with a paused sample
+at 317.606 seconds, followed by a new identity 394 ms later. The old 300 ms
+terminal-position allowance rejected that completion. Commit
+7e981f1c3849782f25cec56a00c20129b125730a raises the bounded allowance to
+500 ms; regressions accept the observed 394 ms transition and still reject a
+pause with 600 ms remaining. The focused and full Windows native regression
+tests pass.
+
+The exact PR-head commit passed all four jobs in [CI run 289](https://github.com/wefalltomorrow/Soggfy/actions/runs/46244562941): native tests, both seeded sanitizer campaigns, and Windows release/package checks. Artifact 15302849619 is 3,346,484 bytes (SHA-256 b71b2c8495084ad34a04e435074b3b9ff7c859dcd2cde051bc3ccc06acf11e7a) and contains the 3,348,666-byte RC88 package (SHA-256 7742797fb0581af27ace7368cf36e20b19ac3193534a78ad2f26044512b080e9). Independent verification passed ZIP integrity, safe paths, all seven manifest hashes, required content, AMD64/PE32+ import checks, and all 27 packaged source/text comparisons against the exact head and parent. Evidence is preserved in outputs/verify_run289_independent.py and outputs/Soggfy-run289-package-evidence.json.
+
+## November 29 pinned-client identity and runtime trace
+
+At read-only inspection, the installed version.dll matched the run-289 package (SHA-256 de0dfb39db3f84bbebc56ccbe28db25ae4ddc520e1d5c5b4f67e91b17d096a94). The installed pinned Spotify 1.3.1.234 Spotify.dll was 42,852,224 bytes with SHA-256 210dcf0de1d9641e7860a183205e20bc4d55e659994a4f73f9d9412ddd0e516f, matching the pinned artifact. These checks establish binary identity only.
+
+The submitted logs record 19 listen_complete events, 18 publish_done events, and 10 rejected incomplete Ogg streams. Diagnostics contain 1,310 media samples: 1,177 report playing=1, all report exact_identity=1, and five report ready=1. For Mala - Original Mix, the log records ready=1 active=1 at completion and a transition to Stimuli - Original Mix. Its native Ogg remains, but conversion stopped before publish_done: the folder contains a 3.67 MB .soggfy-converting-2992-1.mp3 beside the 8.8 MB Ogg, and process 2992 was no longer running when checked. The temporary MP3 is incomplete and is not a published recording.
+
+This trace supports active identity sampling and some ready captures, while also showing a conversion that did not finish. It does not prove the selected provider, decoder-to-playback association, callback drain or synchronized teardown, isolation across ad/DJ/interstitial transitions, or exact-instance skip. The router-aware Classic M3U route is covered by CI, but live menu visibility and save-dialog acceptance after that fix remain unverified. Production native MP3 publication and saved-recording metadata refresh remain disabled pending ownership, provenance, freshness, completeness, replacement-preservation, and lifecycle evidence. Further live installation, PR merge, and official release remain separate gates.
 
 ## November 29 run 284 verification and submitted runtime-log review
 

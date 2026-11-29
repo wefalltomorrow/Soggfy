@@ -2,13 +2,13 @@
 
 ## November 29 near-end pause transition follow-up
 
-Fixes a reproduced natural-completion edge case: when the media clock's last
-paused sample trails a track transition by 394 ms, preserve the confirmed
-near-end listen instead of discarding it. The accepted lag is bounded to 500 ms;
-a regression confirms that a pause with 600 ms remaining still does not count
-as a complete listen. The focused and full Windows test suites pass locally.
-The PR-head CI and verified Windows package for this follow-up are pending, so
-it is not yet available in a test download.
+Fixes a reproduced natural-completion edge case: when the media clock's last paused sample trails a track transition by 394 ms, preserve the confirmed near-end listen instead of discarding it. The accepted lag is bounded to 500 ms; a regression confirms that a pause with 600 ms remaining still does not count as a complete listen. The focused and full Windows test suites pass. The fix is included in the run-289 PR-head package described below; this prerelease remains separate from an official release.
+
+## November 29 run 289 verification update
+
+PR-head commit 7e981f1c3849782f25cec56a00c20129b125730a passed all four jobs in [CI run 289](https://github.com/wefalltomorrow/Soggfy/actions/runs/46244562941): native regressions, both seeded ASan/UBSan campaigns, and Windows release/package checks. Artifact 15302849619 is 3,346,484 bytes (SHA-256 b71b2c8495084ad34a04e435074b3b9ff7c859dcd2cde051bc3ccc06acf11e7a) and contains the 3,348,666-byte RC88 package (SHA-256 7742797fb0581af27ace7368cf36e20b19ac3193534a78ad2f26044512b080e9). Independent verification passed ZIP integrity and safe paths, all seven manifest hashes, required content, AMD64/PE32+ imports, and all 27 packaged source/text comparisons against the exact head and parent. Verification details: outputs/verify_run289_independent.py and outputs/Soggfy-run289-package-evidence.json.
+
+The installed Soggfy DLL matched run 289 by SHA-256, and the installed pinned Spotify 1.3.1.234 DLL matched its pinned artifact. The submitted trace records 19 listen completions, 18 final publications, and 10 rejected incomplete Ogg streams. Diagnostics contain 1,310 media samples: 1,177 playing and all with exact identity, but only five ready. The latest Mala - Original Mix completion was ready and active, yet conversion left only an incomplete temporary MP3 beside the native Ogg and no final publish_done. This is partial runtime evidence, not proof of provider selection or decoder-to-playback attribution. Live provider/callback/teardown checks, transition and interstitial isolation, exact-instance skip, and the post-fix Classic menu/save-dialog flow remain open. Production native MP3 publication and metadata refresh remain gated on ownership, provenance, completeness, and lifecycle evidence. Live installation, merge, and official release remain separate gates.
 
 ## November 29 run 284 verification update
 
