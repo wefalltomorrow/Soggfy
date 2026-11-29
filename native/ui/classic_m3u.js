@@ -52,6 +52,10 @@ async function pages(fetch){
   }
   throw Error('Playlist pagination did not finish');
 }
+const collectionFromUri=uri=>{
+  const match=typeof uri==='string'&&uri.match(/^spotify:(playlist|album):([A-Za-z0-9]+)$/);
+  return match?{type:match[1],uri}:null;
+};
 const collectionFromLocation=()=>{
   // Spotify keeps the embedded document at /index.html while its client router
   // holds the active collection route in Spicetify's History location.
@@ -110,11 +114,11 @@ function visibleTracks(){
   const tracks=(sgf.trackInfoFromRows?.()||[]).map(x=>({...x,durationMs:0}));
   return {name:document.querySelector('main h1')?.textContent||'Spotify',tracks};
 }
-sgf.generateM3U=async()=>{
+sgf.generateM3U=async contextUri=>{
   if(exporting)return;
   exporting=true;
   try{
-  const collection=collectionFromLocation();
+  const collection=collectionFromUri(contextUri)||collectionFromLocation();
   let data=null;
   if(collection?.type==='playlist')data=await playlistTracks(collection.uri);
   else if(collection?.type==='album')data=await albumTracks(collection.uri);
@@ -158,5 +162,5 @@ sgf.generateM3U=async()=>{
   }catch(e){sgf.notify(String(e.message||e),sgf.Icons.Warning);}
   finally{exporting=false;}
 };
-sgf.hasM3UContext=()=>!!collectionFromLocation();
+sgf.hasM3UContext=contextUri=>!!collectionFromUri(contextUri)||!!collectionFromLocation();
 })();

@@ -81,6 +81,11 @@ function collectContextUris(target){
 }
 
 document.addEventListener('contextmenu',event=>collectContextUris(event.target),true);
+document.addEventListener('click',event=>{
+  const button=event.target?.closest?.('button,[role="button"]');
+  const label=button?.getAttribute?.('aria-label')||button?.getAttribute?.('title')||'';
+  if(/^more options\b/i.test(label))collectContextUris(event.target);
+},true);
 
 function addItem(menu,label,icon,handler,reference){
   const template=reference?.closest?.('li')||reference;
@@ -122,8 +127,9 @@ function handleMenu(menu){
     if(queue&&queue.parentElement===menu)menu.insertBefore(queue,menu.firstChild);
   }
 
-  if(sgf.hasM3UContext?.())
-    addItem(menu,'Generate M3U',sgf.Icons.SaveAs,()=>sgf.generateM3U?.(),ref);
+  const collectionUri=contextUris.find(uri=>/^spotify:(playlist|album):[A-Za-z0-9]+$/.test(uri));
+  if(sgf.hasM3UContext?.(collectionUri))
+    addItem(menu,'Generate M3U',sgf.Icons.SaveAs,()=>sgf.generateM3U?.(collectionUri),ref);
 
   if(contextUris.length){
     const ignored=contextUris.some(uri=>sgf.isIgnored?.(uri));

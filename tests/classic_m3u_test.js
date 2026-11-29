@@ -20,6 +20,10 @@ function harness(items=tracks,ack='saved',pathname='/playlist/test',historyPathn
  assert.strictEqual(routed.sgf.hasM3UContext(),true,'Spotify router playlist is recognized when the embedded document stays at /index.html');
  await routed.sgf.generateM3U();
  assert.deepStrictEqual(routed.metadataUris,['spotify:playlist:routerId']);
+ const clicked=harness(tracks,'saved','/index.html');
+ assert.strictEqual(clicked.sgf.hasM3UContext('spotify:playlist:clickedId'),true,'clicked playlist identity qualifies even when the router is unavailable');
+ await clicked.sgf.generateM3U('spotify:playlist:clickedId');
+ assert.deepStrictEqual(clicked.metadataUris,['spotify:playlist:clickedId'],'explicit click context selects the matching playlist API data');
  assert.strictEqual(harness(tracks,'saved','/index.html').sgf.hasM3UContext(),false,'An unrelated index route is not treated as a collection');
  const h=harness([...tracks,tracks[0]]);await h.sgf.generateM3U();
  assert.deepStrictEqual(h.offsets,[0,100,200]);assert.deepStrictEqual(h.batches,[128,128,1]);

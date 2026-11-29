@@ -2,7 +2,7 @@
 const assert=require('assert'),fs=require('fs'),vm=require('vm');
 
 function harness({route='/playlist/routerId',documentPath='/index.html',historyAvailable=true,initiallyIgnored=false,menuPresent=true}={}){
- let observer,contextMenuListener,generated=0,closed=false,ignored=initiallyIgnored;
+ let observer,contextMenuListener,clickListener,generated=0,generatedUri,closed=false,ignored=initiallyIgnored;
  const ignoredCalls=[],messages=[],sends=[];
  const inserted=[];
  function makeItem(){
@@ -27,15 +27,20 @@ function harness({route='/playlist/routerId',documentPath='/index.html',historyA
   closest(){return {remove(){closed=true;}};}
  };
  const document={body:{},
-  addEventListener(name,listener,capture){if(name==='contextmenu'&&capture)contextMenuListener=listener;},
+  addEventListener(name,listener,capture){
+   if(!capture)return;
+   if(name==='contextmenu')contextMenuListener=listener;
+   if(name==='click')clickListener=listener;
+  },
   querySelectorAll(){return menuPresent?[menu]:[];}
  };
  const window={};
  if(historyAvailable)window.Spicetify={Platform:{History:{location:{pathname:route}}}};
  const currentRoute=()=>window.Spicetify?.Platform?.History?.location?.pathname||documentPath;
  const sgf={state:{liftQueue:false},Icons:{},
-  hasM3UContext:()=>['/playlist/','/album/'].some(prefix=>currentRoute().includes(prefix)),
-  generateM3U:()=>{generated++;},
+  hasM3UContext:uri=>/^spotify:(playlist|album):[A-Za-z0-9]+$/.test(uri||'')||
+   ['/playlist/','/album/'].some(prefix=>currentRoute().includes(prefix)),
+  generateM3U:uri=>{generated++;generatedUri=uri;},
   trackInfoFromRows:()=>[],isIgnored:()=>ignored,
   setIgnoredMany:(uris,value)=>{ignoredCalls.push({uris,value});ignored=value;},
   currentState:()=>null,send:(...args)=>sends.push(args),notify:message=>messages.push(message),
@@ -46,8 +51,8 @@ function harness({route='/playlist/routerId',documentPath='/index.html',historyA
  vm.runInNewContext(fs.readFileSync('native/ui/classic_context.js','utf8'),{
   window,document,location:{pathname:documentPath},MutationObserver,setTimeout(fn){fn();}
  });
- return {menu,inserted,runObserver:()=>observer(),contextMenuListener,
-  generated:()=>generated,ignoredCalls,messages,sends,closed:()=>closed};
+ return {menu,inserted,runObserver:()=>observer(),contextMenuListener,clickListener,
+  generated:()=>generated,generatedUri:()=>generatedUri,ignoredCalls,messages,sends,closed:()=>closed};
 }
 
 const playlist=harness();
@@ -58,6 +63,7 @@ assert.deepStrictEqual(playlist.inserted.map(item=>item.span.textContent),
  'router-backed playlist context menu offers M3U and playlist ignore actions');
 playlist.inserted[0].button.onclick({preventDefault(){},stopPropagation(){}});
 assert.strictEqual(playlist.generated(),1,'Generate M3U invokes the export action');
+assert.strictEqual(playlist.generatedUri(),'spotify:playlist:routerId','route-backed menu passes its collection identity');
 assert.strictEqual(playlist.closed(),true,'the selected context menu closes');
 playlist.inserted[1].button.onclick({preventDefault(){},stopPropagation(){}});
 assert.deepStrictEqual(JSON.parse(JSON.stringify(playlist.ignoredCalls)),[{
@@ -94,5 +100,21 @@ const unrelated=harness({route:'',documentPath:'/index.html'});
 unrelated.contextMenuListener({target:{closest:()=>null,parentElement:null}});
 unrelated.runObserver();
 assert.strictEqual(unrelated.inserted.length,0,'an unrelated embedded index menu gains no collection actions');
+
+const clickedPlaylist=harness({route:'',documentPath:'/index.html'});
+const clickedButton={getAttribute:name=>name==='aria-label'?'More options for Clicked playlist':null};
+const clickedTarget={
+ closest:selector=>selector==='button,[role="button"]'?clickedButton:null,
+ parentElement:null,
+ '__reactProps$test':{contextUri:'spotify:playlist:clickedId'}
+};
+clickedPlaylist.clickListener({target:clickedTarget});
+clickedPlaylist.runObserver();
+assert.deepStrictEqual(clickedPlaylist.inserted.map(item=>item.span.textContent),
+ ['Generate M3U','Ignore playlist'],
+ 'a playlist menu opened by click uses its React context when the document and router stay at index.html');
+clickedPlaylist.inserted[0].button.onclick({preventDefault(){},stopPropagation(){}});
+assert.strictEqual(clickedPlaylist.generatedUri(),'spotify:playlist:clickedId',
+ 'click-backed menu passes the playlist identity to the M3U exporter');
 
 console.log('PASS: router-backed Classic context actions, ignore/unignore and pathname fallback');
