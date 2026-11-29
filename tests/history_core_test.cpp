@@ -82,7 +82,8 @@ int main() {
     check(ended.Observe("one",10,10,false,10)=="one","last track completes without next song");
     Listen delayed_terminal_position;
     delayed_terminal_position.Observe("one",0,206.36,true,0);
-    delayed_terminal_position.Observe("one",205,206.36,true,205);
+    for(int second=1;second<=205;second++)
+        delayed_terminal_position.Observe("one",second,206.36,true,second);
     check(delayed_terminal_position.Observe("one",205.582,206.36,false,206.064).empty() &&
           delayed_terminal_position.near_end_pause_pending,
           "near-end stop with lagging position waits for confirmation");
@@ -90,7 +91,8 @@ int main() {
           "paused endpoint correction completes the captured listen");
     Listen unconfirmed_terminal_position;
     unconfirmed_terminal_position.Observe("one",0,206.36,true,0);
-    unconfirmed_terminal_position.Observe("one",205,206.36,true,205);
+    for(int second=1;second<=205;second++)
+        unconfirmed_terminal_position.Observe("one",second,206.36,true,second);
     unconfirmed_terminal_position.Observe("one",205.582,206.36,false,206.064);
     check(unconfirmed_terminal_position.Observe("one",205.582,206.36,false,206.590).empty() &&
           unconfirmed_terminal_position.Observe("two",0,180,true,207).empty(),
