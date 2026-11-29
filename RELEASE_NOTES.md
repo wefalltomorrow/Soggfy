@@ -1,5 +1,15 @@
 # Soggfy v3.0.0-rc.88 - Classic export bounds and safe failed-write cleanup
 
+## November 29 near-end pause transition follow-up
+
+Fixes a reproduced natural-completion edge case: when the media clock's last
+paused sample trails a track transition by 394 ms, preserve the confirmed
+near-end listen instead of discarding it. The accepted lag is bounded to 500 ms;
+a regression confirms that a pause with 600 ms remaining still does not count
+as a complete listen. The focused and full Windows test suites pass locally.
+The PR-head CI and verified Windows package for this follow-up are pending, so
+it is not yet available in a test download.
+
 ## November 29 run 284 verification update
 
 PR-head commit `cf7e41bf4e57a184890a6ffbffd58bf1d8a24350` passed all four jobs in [CI run 284](https://github.com/wefalltomorrow/Soggfy/actions/runs/46220497566). The 3,344,459-byte workflow artifact (ID 15294382521; SHA-256 `6d9879bb66d04d254b2785622c4486bb687245bfbfa2de70a2639a87e8964da2`) contains the 3,346,556-byte RC88 package (SHA-256 `61f1f2ce7ac5e01234b9e93435413cc75d74f78171972c1dffdbbd0463128f31`). Independent verification passed outer and inner ZIP integrity and safe paths, all seven manifest hashes, required content, helper binding, AMD64/PE32+ import checks, and all 27 packaged source/text comparisons against the exact head and parent. The reproducible verifier and report are `outputs/verify_run284_independent.py` and `outputs/Soggfy-run284-package-evidence.json`. Run 284 changes documentation only; its DLL and launcher binaries are byte-identical to run 282. Run 282 remains the runtime test candidate.

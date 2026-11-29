@@ -98,6 +98,24 @@ int main() {
           "near-end pause waits for confirmation before completing");
     check(transition_after_near_end_pause.Observe("two",0,10,true,10.2)=="one",
           "next identity preserves a confirmed near-end pause");
+    Listen live_boundary_transition;
+    live_boundary_transition.Observe("one",0,318,true,0);
+    for(int second=1;second<=317;second++)
+        live_boundary_transition.Observe("one",second,318,true,second);
+    live_boundary_transition.Observe("one",317.081,318,true,317.081);
+    check(live_boundary_transition.Observe("one",317.606,318,false,317.612).empty() &&
+          live_boundary_transition.near_end_pause_pending,
+          "live terminal sample records a near-end pause");
+    check(live_boundary_transition.Observe("two",0.6,343,true,318.6,1,true)=="one",
+          "track transition accepts the observed 394 ms terminal lag");
+    Listen early_near_end_pause;
+    early_near_end_pause.Observe("one",0,10,true,0);
+    for(int second=1;second<=9;second++)
+        early_near_end_pause.Observe("one",second,10,true,second);
+    check(early_near_end_pause.Observe("one",9.4,10,false,9.412).empty() &&
+          !early_near_end_pause.near_end_pause_pending &&
+          early_near_end_pause.Observe("two",0,10,true,10.4,1,true).empty(),
+          "a pause with 600 ms remaining is not completed by a track transition");
     Listen expired_near_end_pause;
     expired_near_end_pause.Observe("one",0,10,true,0);
     for(int second=1;second<=9;second++)

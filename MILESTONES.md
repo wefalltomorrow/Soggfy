@@ -1,5 +1,19 @@
 # Engineering milestones
 
+## November 29 near-end pause transition fix
+
+The submitted live trace showed a track ending at 318 seconds with its last
+paused sample at 317.606 seconds. That correctly recorded a near-end pause,
+but a transition to the next identity 394 ms later was rejected because the
+confirmation threshold allowed only 300 ms of terminal-position lag. Updated
+the pending near-end confirmation window to allow 500 ms and added regressions
+for the observed 394 ms transition and a 600 ms early pause that must remain
+ineligible. The focused history test and full Windows native regression suite
+pass locally. This source change is awaiting push, CI, and exact-package
+verification; no package containing it has been installed. After CI, retest
+complete capture across this transition and continue the outstanding pinned
+Spotify checks. PR merge and official release remain separate gates.
+
 ## November 29 run 284 verification and submitted runtime-log review
 
 PR-head commit `cf7e41bf4e57a184890a6ffbffd58bf1d8a24350` passed all four jobs in [CI run 284](https://github.com/wefalltomorrow/Soggfy/actions/runs/46220497566): native tests, both seeded sanitizer campaigns, and Windows release/package checks. GitHub artifact `15294382521` is 3,344,459 bytes (SHA-256 `6d9879bb66d04d254b2785622c4486bb687245bfbfa2de70a2639a87e8964da2`) and contains the 3,346,556-byte RC88 package (SHA-256 `61f1f2ce7ac5e01234b9e93435413cc75d74f78171972c1dffdbbd0463128f31`). Independent verification passed outer and inner ZIP integrity, safe paths, all seven manifest hashes, required content, validation-helper binding, AMD64 PE32+ import checks, and all 27 packaged source/text comparisons against the exact head and parent. Evidence is preserved in `outputs/verify_run284_independent.py` and `outputs/Soggfy-run284-package-evidence.json`. Run 284 is documentation-only relative to run 282; its release DLL and launcher binaries are byte-identical, and run 282 remains the runtime test candidate.
