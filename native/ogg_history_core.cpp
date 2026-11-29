@@ -112,6 +112,12 @@ std::string CompleteListen(Listen& l,double time) {
     l.eligible=false;l.pending_start=false;l.near_end_pause_pending=false;return l.identity;
 }
 bool NaturalEnd(const Listen& l,double time) {
+    // A near-end pause is already considered strong evidence once its final
+    // position is confirmed. If the next track identity arrives before the
+    // follow-up paused sample, preserve that confirmation for the same window.
+    if(l.near_end_pause_pending)
+        return time>=l.near_end_pause_time && time-l.near_end_pause_time<=1.5 &&
+            l.last_position>=l.duration-0.3;
     const double elapsed=time-l.last_time;
     return l.eligible && l.playing && l.duration>0 && elapsed>=0 && elapsed<=3 &&
         l.last_position+elapsed*l.last_rate>=l.duration-0.1;

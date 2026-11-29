@@ -89,6 +89,22 @@ int main() {
           "near-end stop with lagging position waits for confirmation");
     check(delayed_terminal_position.Observe("one",206.108,206.36,false,206.590)=="one",
           "paused endpoint correction completes the captured listen");
+    Listen transition_after_near_end_pause;
+    transition_after_near_end_pause.Observe("one",0,10,true,0);
+    for(int second=1;second<=9;second++)
+        transition_after_near_end_pause.Observe("one",second,10,true,second);
+    check(transition_after_near_end_pause.Observe("one",9.7,10,false,9.7).empty() &&
+          transition_after_near_end_pause.near_end_pause_pending,
+          "near-end pause waits for confirmation before completing");
+    check(transition_after_near_end_pause.Observe("two",0,10,true,10.2)=="one",
+          "next identity preserves a confirmed near-end pause");
+    Listen expired_near_end_pause;
+    expired_near_end_pause.Observe("one",0,10,true,0);
+    for(int second=1;second<=9;second++)
+        expired_near_end_pause.Observe("one",second,10,true,second);
+    expired_near_end_pause.Observe("one",9.7,10,false,9.7);
+    check(expired_near_end_pause.Observe("two",0,10,true,11.3).empty(),
+          "stale near-end pause cannot complete after its confirmation window");
     Listen unconfirmed_terminal_position;
     unconfirmed_terminal_position.Observe("one",0,206.36,true,0);
     for(int second=1;second<=205;second++)
