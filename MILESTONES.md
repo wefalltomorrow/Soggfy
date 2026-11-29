@@ -1966,3 +1966,23 @@ their recorded source paths and verified against their original lengths and
 SHA-256 hashes. This records the live test outcome; CI/package success does not
 equal live-client acceptance. PR #64 remains open and unmerged; release remains
 a separate gate.
+
+## CI run 296 and independent package verification — November 29, 2026
+
+The documentation-only PR head `243ff79bc5c98b86bdfc5e001639243d653e7a1f`
+passed all four jobs in [CI run 296](https://github.com/wefalltomorrow/Soggfy/actions/runs/46267978062): native tests, both seeded 20,000-iteration ASan/UBSan campaigns,
+and Windows regression/build/package checks. The workflow artifact (ID
+`15312928986`) is 3,351,051 bytes with SHA-256
+`eeafeda1018a9a14472f0ff1fcd4c1a517cc042b6dab7fc5ae1dece3707eec0f`. Its
+RC88 package is 3,353,303 bytes with SHA-256
+`dcc480c004dc337c54dbbf77542499b061c8627f8bec3626d08756a5ec8a86e5`.
+
+Independent verification passed outer and inner ZIP integrity, safe-path checks,
+all seven manifest hashes, required-content checks, validation-helper digest
+binding, AMD64 PE32+ and import checks, exact head/parent checks, and all 27
+packaged source/text comparisons against the tested revision. The release DLLs
+and launcher are byte-identical to the run-294 package. This confirms CI and
+package integrity; it does not close the live Spotify acceptance items above.
+The verifier and evidence report were retained in the local checkout's
+`outputs/` directory. PR #64 remains open and unmerged; merge and official
+release remain separate gates.
