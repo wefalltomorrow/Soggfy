@@ -1,5 +1,35 @@
 # Engineering milestones
 
+## November 29 run 292: exact-head CI and independent package verification
+
+PR-head commit `24d803d33541b0bfd315074f5bb83d22d8b12221`, parented by
+`0fc997b58162fc0ba2be8d9807565c76f3361905`, passed all four jobs in
+[CI run 292](https://github.com/wefalltomorrow/Soggfy/actions/runs/46251780793):
+native tests, both seeded 20,000-iteration ASan/UBSan campaigns, and Windows
+release/package checks. Artifact 15307270051 is 3,348,515 bytes (SHA-256
+`3826d05dba5557a5dface7318ffe5c0f8950e051141f930f7297254eef1ec93e`) and
+contains the 3,350,760-byte RC88 package (SHA-256
+`a021f7dd4f479d59a0bc643372b23a70190d3cc832a04403a563fcfd0a5fd632`).
+Independent verification passed outer and inner ZIP integrity, safe paths, all
+seven manifest hashes, required content, validation-helper binding, AMD64/PE32+
+import checks, exact head/parent checks, and all 27 packaged source/text
+comparisons. All three release binaries match run 291. Evidence is preserved in
+outputs/verify_run292_independent.py and
+outputs/Soggfy-run292-package-evidence.json. This artifact was not installed or
+published as a release.
+
+The installed Soggfy DLL and pinned Spotify 1.3.1.234 DLL still match the
+recorded package/client hashes. A fresh REA provider check found Ghidra
+unconfigured, Hopper unsupported on Windows, and IDA unconfigured. Existing
+hash-pinned Capstone audits remain static evidence; they do not establish active
+provider selection, decoder-to-playback association, callback drain or
+synchronized teardown, ad/DJ/interstitial isolation, or exact-instance skip.
+The latest supplied trace still ends with an incomplete temporary MP3 and no
+`publish_done`; the post-fix Classic Generate M3U menu/save-dialog flow also
+needs live acceptance. Native MP3 publication and saved-recording metadata
+refresh remain disabled. Live installation/restart, PR merge, and official
+release remain separate gates.
+
 ## November 29 run 291: exact-head CI and independent package verification
 
 Documentation-only commit 0fc997b58162fc0ba2be8d9807565c76f3361905, parented
