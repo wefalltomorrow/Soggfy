@@ -1,5 +1,71 @@
 # Engineering milestones
 
+## November 29 run 294: code CI and independent package verification
+
+Functional source commit d5d23b4a2e13fe4dd012c617ab5b3355b351900c passed all
+four jobs in [CI run 294](https://github.com/wefalltomorrow/Soggfy/actions/runs/46261662581):
+native tests, both seeded 20,000-iteration ASan/UBSan campaigns, and Windows
+regression/build/package checks. The Actions artifact (ID 15310712385) is
+3,349,276 bytes (SHA-256
+b9aca31b6d5f75e95dac139eccf16c7ad3a33a11662eb766d98ad459cc647a04) and
+contains the 3,351,584-byte RC88 package (SHA-256
+c1e67999396a70b97f58c30d6c5af0505d268b67a810170afa27521ea70a248a).
+Independent verification passed outer and inner ZIP integrity, safe paths, all
+seven manifest hashes, required-content and validation-helper binding, AMD64
+PE32+ import checks, exact source-head/parent checks, and all 27 packaged
+source/text comparisons. Evidence is preserved in
+outputs/verify_run294_independent.py and
+outputs/Soggfy-run294-package-evidence.json. The package is a CI candidate,
+not an official release. The current PR head's subsequent changes are
+documentation-only; the functional source tested by run 294 is unchanged.
+
+## November 29 live trace refresh through 13:27 UTC
+
+Read-only file identity checks found the installed Soggfy version.dll at
+2,397,083 bytes with SHA-256
+1e57b86f4b49872651b1000b93b9c7e7b5abfe5e1f44de712b967ea3a32239c9,
+matching the run-294 package. The installed pinned Spotify 1.3.1.234
+Spotify.dll is 42,852,224 bytes with SHA-256
+210dcf0de1d9641e7860a183205e20bc4d55e659994a4f73f9d9412ddd0e516f,
+matching the pinned client artifact. These are binary identity checks; the
+previous module inspection also observed Spotify loading the installed Soggfy
+DLL, but neither check proves provider or playback-instance compatibility.
+
+At the latest snapshot, Soggfy.log was 77,838 bytes and last modified at
+13:27:10 UTC; Soggfy-diagnostics.log was 1,220,609 bytes and last modified
+at 13:27:13 UTC. The logs contain 26 listen_complete, 25 publish_done,
+and 12 ogg_rejected events. Diagnostics contain 808 media samples: all
+808 report exact_identity=1, 806 report playing=1, and four report ready=1.
+The latest sample is Echosmith — “Cool Kids,” playing with exact identity and
+not yet ready at 212.873/215.878 seconds.
+
+Since 13:05 UTC, Redbone — “Come and Get Your Love,” Zara Larsson — “Lush
+Life,” Moog — “Ninety Nein,” and Sesto Sento — “My Trip To Fantasy — Mandragora
+Remix” each reached listen_complete and publish_done. The last Ogg ended at
+13:23:37, Sesto Sento completed at 13:23:39, Echosmith started at 13:23:40,
+and Sesto Sento's MP3 publication completed at 13:23:44. This is positive
+evidence that complete publication can finish across a track change. The logs
+still do not carry one shared playback-instance identifier through media
+sampling and decoder-page ownership, so they cannot prove that each queued
+decoder stream belongs to the sampled playback instance. The sequence-incomplete
+“Cry for You” stream was rejected; sequence validation must remain strict.
+
+## Remaining runtime acceptance evidence
+
+The source milestones for compatible capture/Classic routing, maintenance
+transactions, bounded watch scans, playlist-save acknowledgements, diagnostics,
+and sanitizer/package coverage are implemented and covered by run-294 CI and
+package verification. The live evidence still does not establish native
+provider selection, decoder-to-playback attribution, callback drain and
+synchronized teardown, ad/DJ/interstitial isolation and transitions, or
+exact-instance skip. Live acceptance of the post-fix Classic Generate M3U menu
+and save dialog also remains outstanding; the earlier UI check presented the
+modern /index.html route, where the Classic-only action was unavailable.
+Native MP3 publication and saved-recording metadata refresh remain disabled
+pending ownership, provenance, freshness, completeness, replacement-preservation,
+and lifecycle evidence. Live installation, PR merge, and official release
+remain separate gates.
+
 ## November 29 run 292: exact-head CI and independent package verification
 
 PR-head commit `24d803d33541b0bfd315074f5bb83d22d8b12221`, parented by
