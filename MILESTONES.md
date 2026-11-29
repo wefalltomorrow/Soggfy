@@ -1,5 +1,23 @@
 # Engineering milestones
 
+## November 29 run 290: current PR-head CI and independent package verification
+
+Documentation-only PR-head commit f28e3c99ceafc0ab7dde9ce8f8fbe7cd685fd4be,
+parented by functional source commit 7e981f1c3849782f25cec56a00c20129b125730a,
+passed all four jobs in [CI run 290](https://github.com/wefalltomorrow/Soggfy/actions/runs/46248335404):
+native tests, both seeded sanitizer campaigns, and Windows release/package checks.
+Artifact 15305766031 is 3,347,268 bytes (SHA-256
+64ba70f0b5bf2447d67accafe1b2f28d90d7e56e14d55c576bc216fef5a08a24) and contains
+the 3,349,438-byte RC88 package (SHA-256
+d675fafd36773b76837bd16a10ff4083afc86a94bc5f79f1298c8cf5e8b2288b). Independent
+verification passed both ZIP integrity checks, safe paths, all seven manifest
+hashes, required contents, AMD64/PE32+ import checks, and all 27 packaged
+source/text comparisons against the exact head and parent. The release DLL and
+both launcher binaries are byte-identical to run 289. Reproducible evidence is
+in outputs/verify_run290_independent.py and
+outputs/Soggfy-run290-package-evidence.json. This artifact was not installed or
+published as a release.
+
 ## November 29 run 289: near-end transition fix and verified package
 
 The submitted trace showed a track ending at 318 seconds with a paused sample

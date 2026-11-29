@@ -1,5 +1,21 @@
 # Soggfy v3.0.0-rc.88 - Classic export bounds and safe failed-write cleanup
 
+## November 29 run 290 CI and package verification
+
+The documentation-only PR-head commit f28e3c99ceafc0ab7dde9ce8f8fbe7cd685fd4be
+passed all four jobs in [CI run 290](https://github.com/wefalltomorrow/Soggfy/actions/runs/46248335404).
+Artifact 15305766031 is 3,347,268 bytes (SHA-256
+64ba70f0b5bf2447d67accafe1b2f28d90d7e56e14d55c576bc216fef5a08a24) and contains
+the 3,349,438-byte RC88 package (SHA-256
+d675fafd36773b76837bd16a10ff4083afc86a94bc5f79f1298c8cf5e8b2288b). Independent
+verification passed both ZIP integrity checks, safe paths, all seven manifest
+hashes, required contents, AMD64/PE32+ imports, and all 27 packaged source/text
+comparisons against the exact head and parent. The release DLL and launcher
+binaries are byte-identical to run 289. Verification details are in
+outputs/verify_run290_independent.py and
+outputs/Soggfy-run290-package-evidence.json. This CI artifact was not installed
+or uploaded as a release.
+
 ## November 29 near-end pause transition follow-up
 
 Fixes a reproduced natural-completion edge case: when the media clock's last paused sample trails a track transition by 394 ms, preserve the confirmed near-end listen instead of discarding it. The accepted lag is bounded to 500 ms; a regression confirms that a pause with 600 ms remaining still does not count as a complete listen. The focused and full Windows test suites pass. The fix is included in the run-289 PR-head package described below; this prerelease remains separate from an official release.
