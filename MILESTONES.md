@@ -1,5 +1,34 @@
 # Engineering milestones
 
+## November 29 identity recheck and run 282 CI/package verification
+
+The installed Spotify 1.3.1.234 DLL was checked read-only on November 29, 2026:
+42,852,224 bytes and SHA-256
+`210dcf0de1d9641e7860a183205e20bc4d55e659994a4f73f9d9412ddd0e516f`,
+matching the pinned client artifact. This is file-identity evidence only; it does
+not establish provider selection or runtime capture compatibility.
+
+Exact PR-head commit `b464414d02ba18af24faed9f516d60af4b5dd4e1` passed all four
+jobs in [CI run 282](https://github.com/wefalltomorrow/Soggfy/actions/runs/46139626222):
+native tests, both seeded sanitizer campaigns, and the Windows x64
+release/package job. GitHub artifact `15260684071` is 3,342,503 bytes with
+SHA-256 `456302ea8d39ad6ca139291906631a894ea9c447fbe3ac98ec6612b8146e02b7`;
+it contains the 3,344,608-byte RC88 package with SHA-256
+`01494bdf6d205e20f29000f1d059203bf4e48f89b5a1e9338ab9cee20410b6ad`.
+
+Independent verification passed outer and inner ZIP integrity and safe paths,
+all seven manifest hashes, required content, validation-helper digest binding,
+AMD64 PE32+ and import checks, and all 27 packaged source/text comparisons
+against the exact PR head and parent. The reproducible verifier and report are
+`outputs/verify_run282_independent.py` and
+`outputs/Soggfy-run282-package-evidence.json`. This verifies CI and package
+provenance, not runtime provider selection, callback completion and synchronized
+teardown, decoder-to-playback association, ad/DJ/interstitial isolation and
+transitions, exact-instance skip, complete capture attribution, or the live
+Classic save-dialog flow. Production native MP3 publication and saved-recording
+metadata refresh remain disabled pending the specified runtime evidence. Live
+installation, PR merge, and official release remain separately gated.
+
 ## November 28 CI run 281 and independent RC88 package verification
 
 Exact PR-head commit `59afbcc54791882220767f33dcecde296161ee66` passed all four jobs in [CI run 281](https://github.com/wefalltomorrow/Soggfy/actions/runs/46137448208): native tests, both seeded sanitizer campaigns, and the Windows x64 release/package job. GitHub artifact `15260643116` is 3,342,299 bytes with SHA-256 `fee78ce84d15c902d5e1e80b31bdb48052de3935450932c1e6ee570b58c8bd6e`; it contains the 3,344,393-byte RC88 package with SHA-256 `d327adbc2b1ea7f22bf56f9dc6d16adc17c23f104ee1d0ebf5da6cb441c408a3`.
