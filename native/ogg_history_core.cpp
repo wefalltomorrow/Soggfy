@@ -80,7 +80,8 @@ const char* ListenRejectName(ListenReject reason) {
 }
 
 void Listen::Invalidate(ListenReject reason) {
-    eligible=false;pending_start=false;transient=false;phase=ListenPhase::Tracking;reject=reason;
+    eligible=false;pending_start=false;transient=false;near_end_pause_pending=false;
+    phase=ListenPhase::Tracking;reject=reason;
 }
 namespace {
 constexpr double identity_window=2.0,repeat_confirmation=1.0;
@@ -101,13 +102,14 @@ void BeginListen(Listen& l,const std::string& key,double pos,double length,
     l.eligible=!key.empty() && (observed_start || pos<=std::max(1.5,rate*0.75));
     l.pending_start=!l.eligible && !key.empty();l.phase=ListenPhase::Tracking;
     l.reject=l.eligible||key.empty()?ListenReject::None:ListenReject::StartTooLate;
+    l.near_end_pause_pending=false;
     l.last_time=time;l.last_position=pos;l.playing=playing;l.last_rate=rate;
     if(!key.empty())++l.generation;
 }
 std::string CompleteListen(Listen& l,double time) {
     l.completed_generation=l.generation;l.completed_start=l.start_time;
     l.completed_time=time;l.completed_duration=l.duration;
-    l.eligible=false;l.pending_start=false;return l.identity;
+    l.eligible=false;l.pending_start=false;l.near_end_pause_pending=false;return l.identity;
 }
 bool NaturalEnd(const Listen& l,double time) {
     const double elapsed=time-l.last_time;
@@ -209,8 +211,21 @@ std::string Listen::Observe(const std::string& key,double pos,double length,
         else if(pos>expected+tolerance)Invalidate(ListenReject::PositionAhead);
         else if(std::fabs(length-duration)>1)Invalidate(ListenReject::DurationChanged);
     }
-    if(eligible && playing && !is_playing && pos>=duration-tolerance && expected>=duration-0.1)
+    if(near_end_pause_pending &&
+       (is_playing || time<near_end_pause_time || time-near_end_pause_time>1.5))
+        near_end_pause_pending=false;
+    if(eligible && !is_playing && near_end_pause_pending && pos>=duration-0.3)
         done=CompleteListen(*this,finish_time());
+    else if(eligible && playing && !is_playing && pos>=duration-tolerance &&
+            expected>=duration-0.1)
+        done=CompleteListen(*this,finish_time());
+    else if(eligible && playing && !is_playing && pos>=duration-tolerance &&
+            expected>=duration-0.5) {
+        // Preserve a likely natural end when Spotify's stopped position trails
+        // its projected clock. Confirm it only if a subsequent paused sample
+        // reaches the final 300 ms within 1.5 seconds.
+        near_end_pause_pending=true;near_end_pause_time=time;
+    }
     sample();return done;
 }
 }
