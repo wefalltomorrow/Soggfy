@@ -1,5 +1,44 @@
 # Engineering milestones
 
+## November 30 run 306: exact-head CI and independent package verification
+
+PR-head commit `530388b2953a81ae63f4e2cfa39eda0db206efdb`, parented by
+`f1281cf678e52189968323e73393bddc19cab2d1`, passed all four jobs in
+[CI run 306](https://github.com/wefalltomorrow/Soggfy/actions/runs/46354850297):
+native regression tests, both seeded 20,000-iteration ASan/UBSan campaigns, and
+Windows regression/build/package checks.
+
+Independent verification passed for Actions artifact 15348702321 (3,355,235
+bytes; SHA-256
+`f48fe48e85244f21bb8dc60d20dfddef6b07031e45ae5aec29789bff18addc14`), which
+contains the 3,357,415-byte RC88 package (SHA-256
+`659a220cb68a3aeb57e751354c3756da6a15b795c2b9285d429328a3cef1d623`). The
+checks covered outer/inner ZIP integrity, safe paths, all seven manifest hashes,
+required files, validation-helper binding, AMD64 PE32+ metadata/imports, the
+exact source head and parent, all 27 packaged source/text comparisons, and the
+embedded Classic M3U fix. All three release binaries match the independently
+verified run-305 package byte-for-byte; the run-306 parent-to-head change is
+documentation-only. Evidence is retained in
+`outputs/verify_run306_independent.py` and
+`outputs/Soggfy-run306-package-evidence.json`. This is a verified CI candidate,
+not an official release.
+
+## November 30 Floggfy v1.4.2 and newer Spotify client evidence
+
+Floggfy v1.4.2 (tag commit
+`e6bd69dfc2cfedf70e5043d138a39d6ae16d49fa`) is the newest release checked on
+November 30. Its release notes report hook/startup checks across Spotify
+1.2.97.270, 1.3.10.2586, 1.3.11.2657 and 1.3.12.2778, with the stated replay
+and launcher-helper limits recorded in
+`FLOGGFY_20261130_REVIEW.md`. That is upstream evidence only. Soggfy's pinned
+Spotify binary remains 1.3.1.234.g59d6bf59; no exact newer-client DLL or
+Soggfy runtime trace is available in this workspace. Its playback-speed hook
+therefore remains restricted to the pinned, separately validated build, and
+newer builds fail closed. Capture hook discovery is not promoted to those
+clients until their exact binaries, unique target discovery, ABI checks and
+live Soggfy capture/lifecycle evidence are available. See
+`SPOTIFY_COMPATIBILITY.md` for the matrix and required evidence.
+
 ## November 30 latest submitted live trace
 
 The supplied Soggfy.log records 43 listen_complete and 43 publish intents/

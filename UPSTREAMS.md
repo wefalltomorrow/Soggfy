@@ -1,13 +1,16 @@
-## November 27, 2026 Floggfy update review
+## November 30, 2026 Floggfy v1.4.2 review
 
-Rechecked Floggfy main, releases and tagged source on November 27. Main and
-v1.4.1 resolve to 15e1e286ea1ac474be4aff30e6db1541ba790340; v1.4.1, published
-November 21, is the newest release found. See FLOGGFY_20261125_REVIEW.md for
-the feature comparison, selective port decisions, and test evidence. This is a
-source/release comparison, not pinned-Spotify runtime validation. Compatible
-maintenance and Classic behavior is covered by Soggfy's Windows tests; upstream
-tests do not resolve the pinned native identity audit, so no unverified hooks or
-production native MP3 capture were enabled.
+Floggfy v1.4.2, published November 29, is the newest release checked. Its
+release notes report startup and hook attachment checks on Spotify
+1.2.97.270, 1.3.10.2586, 1.3.11.2657 and 1.3.12.2778, with recorded-stream
+replay used for the 1.2.97 audio check and partial helper-process update
+coverage in launcher mode. The release also describes a unified Ogg/FLAC/AAC/MP3
+capture hook, prefetch retention across track changes, and an AAC completion fix.
+See [FLOGGFY_20261130_REVIEW.md](FLOGGFY_20261130_REVIEW.md) for the selective
+port review and [SPOTIFY_COMPATIBILITY.md](SPOTIFY_COMPATIBILITY.md) for the
+Soggfy per-build evidence boundary. These upstream checks do not validate
+Soggfy's private hook ABI or playback identity. No unverified hook, update
+blocker, or native MP3 publication was enabled.
 
 ## RC74 client playback boundaries — November 8, 2026
 

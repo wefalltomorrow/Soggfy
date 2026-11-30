@@ -1,0 +1,43 @@
+# Spotify client compatibility
+
+Soggfy's private native hooks are build-sensitive. “The hook pattern matches”
+is not enough to claim compatibility: a supported client needs exact-binary
+identity, unique hook discovery, calling-convention/layout validation, capture
+ownership and teardown coverage, and a live Soggfy trace. Playback-speed
+support has a separate decoder ABI gate.
+
+| Spotify Windows x64 build | Soggfy capture | Soggfy playback speed | Evidence / status |
+| --- | --- | --- | --- |
+| 1.3.1.234.g59d6bf59 | Existing pinned target; latest supplied trace does not show active capture or prove playback-instance attribution/lifecycle | Supported only on this exact build | Pinned Spotify.dll identity checked November 29, 2026 (42,852,224 bytes; SHA-256 `210dcf0de1d9641e7860a183205e20bc4d55e659994a4f73f9d9412ddd0e516f`). Recent diagnostics have no active decoder calls. |
+| 1.3.10.2586 | Unvalidated; do not claim support | Disabled; fails closed | Listed in Floggfy v1.4.2 upstream startup/hook test claims only. No exact binary or Soggfy runtime trace is present. |
+| 1.3.11.2657 | Unvalidated; do not claim support | Disabled; fails closed | Listed in Floggfy v1.4.2 upstream startup/hook test claims only. No exact binary or Soggfy runtime trace is present. |
+| 1.3.12.2778 | Unvalidated; do not claim support | Disabled; fails closed | Listed in Floggfy v1.4.2 upstream startup/hook test claims only. No exact binary or Soggfy runtime trace is present. |
+
+Floggfy's upstream v1.4.2 release notes mention the four builds above, but
+those results do not transfer to Soggfy: Soggfy has its own hook patterns,
+calling conventions, identity/session model and lifecycle. The latest supplied
+Soggfy diagnostics ended at 2026-11-30 04:07:50 UTC with `playing=0`,
+`ready=0`, `active=0` for all 4,106 media samples, zero decoder calls in 1,059
+probes, and no usable Classic queue matches in 76 queries.
+
+## Evidence required before enabling a newer client
+
+1. Obtain and hash the exact Spotify x64 client files and record the complete
+   client build identity.
+2. Add bounded PE fixtures and tests proving unique, structurally valid capture
+   targets and decoder targets for that exact binary; ambiguous or changed
+   layouts must continue to fail closed.
+3. Validate hook calling conventions, object lifetimes, callback draining and
+   synchronized shutdown against the matching binary.
+4. Run Soggfy on that client and collect traces proving exact playback/decoder
+   association through track changes, prefetch, seek/replay, pause/buffering,
+   ads/DJ/interstitial transitions, and exact-instance skip behavior.
+5. Validate complete Ogg/FLAC publication and the Classic actions affected by
+   the capture/session identity on the same build.
+6. Validate playback speed separately against the exact decoder ABI before
+   widening its allowlist.
+
+Do not copy Floggfy's unified capture hook or enable its update-blocking and
+crash-dump controls by inference. Any adaptation must preserve Soggfy's strict
+complete-listen validation, playback-speed semantics, UI, output paths, and
+retained artifacts.
