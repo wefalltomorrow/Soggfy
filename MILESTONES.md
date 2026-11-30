@@ -2038,3 +2038,30 @@ and saved-recording metadata refresh remain disabled pending ownership,
 provenance, completeness, preservation, and lifecycle evidence. PR #64 remains
 open and unmerged; live installation, merge, and official release remain
 separate gates.
+
+## CI run 299 and independent package verification — November 30, 2026
+
+PR head 5f0cc0e23afa3739bcd79b8dc4c9e213e3244254 passed all four jobs in
+[CI run 299](https://github.com/wefalltomorrow/Soggfy/actions/runs/46275082501):
+native tests, both seeded 20,000-iteration ASan/UBSan campaigns, and Windows
+release/build/package checks. Its parent is 1ac288882ce765dc9ea14e34aac03708cce21055.
+
+The workflow artifact (ID 15316641607) is 3,352,367 bytes with SHA-256
+aff097ae7c60ac2ca5ab56219f5748d9fbc3c9a5375c5509d01faa1346770415. Its RC88
+package is 3,354,566 bytes with SHA-256
+8fcb7f41550995314b257dc5da16368e119ae21321759c5ee2a4d8fb4c6d4113.
+Independent verification passed outer and inner ZIP integrity, safe paths, all
+seven manifest hashes, required-content checks, validation-helper binding,
+AMD64 PE32+ and imports, exact source head and parent, and all 27 packaged
+source/text comparisons. The embedded Classic M3U fix passed inspection; all
+three release binaries match the run-294 package. The verifier and evidence
+are retained in outputs/verify_run299_independent.py and
+outputs/Soggfy-run299-package-evidence.json.
+
+This confirms the sanitizer, regression, and package checks for this PR head.
+It does not provide the remaining live evidence listed above for decoder-to-
+playback-instance ownership, callback drain and teardown, ad/DJ/interstitial
+isolation, exact-instance skip, or the Classic Generate M3U save dialog.
+Native podcast MP3 publication and saved-recording metadata refresh remain
+disabled. Live installation, merge, and official release remain separately
+gated.
