@@ -1,5 +1,20 @@
 # Soggfy v3.0.0-rc.88 - Classic export bounds and safe failed-write cleanup
 
+## Run 317 candidate: near-end paused-clock completion guard — November 30, 2026
+
+Preserves a fully listened track when Spotify's paused media clock trails the
+projected position by up to one second, while requiring the final-position
+confirmation before marking it complete. The regression covers the lagging
+pause and next-track transition. Pinned-client logs later recorded the
+Time Adventure near-end case as complete; conversion still correctly refused
+to replace an existing MP3 whose recording identity did not match, retaining
+the native Ogg.
+
+The exact PR head passed all four CI jobs and independent Windows package
+verification in run 317. This is a verified RC88 candidate, not a new public
+release. See MILESTONES.md for the package hashes and the remaining runtime
+acceptance evidence.
+
 ## November 29 run 292 CI and package verification
 
 PR-head commit `24d803d33541b0bfd315074f5bb83d22d8b12221` passed all four

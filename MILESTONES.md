@@ -1,5 +1,54 @@
 # Engineering milestones
 
+## November 30 run 317: paused-clock fix, CI/package verification, and live trace
+
+PR-head commit `d3e28f4421e919b675e26904c3e359001e443da3` (parent
+`c79fd26eff2c6a655579dc5185b36c466b19ace4`) passed all four jobs in
+[CI run 317](https://github.com/wefalltomorrow/Soggfy/actions/runs/46429274599):
+native tests, two seeded 20,000-iteration ASan/UBSan campaigns, and Windows
+regression/build/package checks.
+
+Independent verification passed for Actions artifact 15385033940 (3,360,281
+bytes; SHA-256
+`544b1985ea10dfdab49b35865c5ebc337cbadd79a7c242595ef175adf734c4df`), containing
+the 3,362,951-byte RC88 package (SHA-256
+`939b8eff6ce389c9056e01536fc73768491c404cd26806ac46569c3a9109273f`). ZIP integrity,
+safe paths, all seven manifest hashes, helper binding, AMD64 PE32+ metadata and
+imports, exact head and parent, all 27 packaged source/text comparisons, and
+the embedded Classic M3U fix passed. The Soggfy DLL changed as expected for the
+paused-clock completion fix; the launcher executable stayed byte-identical.
+Verification is preserved in `outputs/verify_run317_independent.py`,
+`outputs/Soggfy-run317-package-evidence.json`, and the run-317 artifact/package
+under `outputs/`.
+
+The installed Soggfy DLL matches Run 317 (SHA-256
+`9c665ad05b17961158779e78ce4475b5a6f2fae4bd45f02801821274c0176214`). The installed
+Spotify DLL is the pinned Windows x64 1.3.1.234 build (42,852,224 bytes; SHA-256
+`210dcf0de1d9641e7860a183205e20bc4d55e659994a4f73f9d9412ddd0e516f`). The supplied
+Soggfy.log through November 30 14:38:54 UTC records 57 listen completions and
+51 successful publications. Diagnostics through 14:41:13 UTC contain 800 media
+samples, 782 active samples with exact identity, 208 decoder-progress probes,
+and six samples marked ready. A near-end paused-clock case for Time Adventure
+was counted complete with the raw clock about 994 ms behind duration; its
+existing MP3 had a different identity, so conversion was refused and the native
+Ogg was retained. Other mismatched existing outputs were likewise protected.
+The trace also records 14 invalid Ogg page-sequence rejections. These results
+show active capture and successful publication on the pinned client, but do not
+establish decoder-to-playback-instance ownership or correctness for every
+captured stream.
+
+The latest Classic queue diagnostic reported 51 queryable upcoming items but
+zero matches. This does not prove the old Classic Generate M3U menu and save
+dialog work. Provider selection, page-to-playback association, callback drain
+and synchronized shutdown, ad/DJ/interstitial isolation through transitions,
+exact-instance skip, stalled-playback recovery, and the live Classic save
+dialog remain open. The latest live trace did not provide the required ad/DJ,
+shutdown, or exact-skip scenarios. Spotify 1.3.10 remains unaudited against an
+exact DLL; 1.3.11 and 1.3.12 remain statically unsupported. PR #64 remains open
+and unmerged. The public RC88 prerelease has not been updated with this Run 317
+candidate; live installation/restart, merge, and official release remain
+separate gates.
+
 ## November 30 run 309: exact-head CI and independent package verification
 
 PR-head commit `ccfc7c2f3abb0d894ad70b429665eec5e0dc92f6`, parented by
