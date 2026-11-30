@@ -1,5 +1,42 @@
 # Engineering milestones
 
+## December 1 run 322: deterministic Windows expiry regression fix
+
+PR-head commit `e449a2b34b67266041e57723768b7e86fb20b1bd` (parent
+`9114c56fe50281adb2f84fb70fa6cba798345d4e`) passed all four jobs in
+[CI run 322](https://github.com/wefalltomorrow/Soggfy/actions/runs/46480536775):
+native regressions, both seeded 20,000-iteration ASan/UBSan campaigns, and the
+Windows regression/build/package suite. The Windows Classic M3U expiry test now
+uses a synthetic time beyond the response lifetime instead of assuming the
+runner has been up for eleven minutes.
+
+Independent verification passed for Actions artifact 15408078407 (3,363,321
+bytes; SHA-256
+`256c1c9e3a399bd62094cb0589840aacdae677501d5bd0d9ba10962f8258f7c3`) and its
+35-member RC88 package (3,365,938 bytes; SHA-256
+`9eac98863cd511c89d128e2ca59f3135ba0883891fe455931afa822578dcd419`). Checks
+covered ZIP integrity and safe paths, all seven manifest hashes, validation
+worker binding, AMD64 PE32+ metadata/imports, exact head and parent, and exact
+README/MILESTONES package text. Package content differs from verified Run 321
+only in README.md and MILESTONES.md; the release DLL, launcher, and validation
+worker are byte-identical. The verifier, report, and artifact are retained in
+`outputs/verify_run322_independent.py`,
+`outputs/Soggfy-run322-package-evidence.json`, and
+`outputs/Soggfy-PR64-run322-artifact.zip`.
+
+This closes the exact-head CI and package-provenance milestone, not retail
+acceptance. Provider selection/page-to-playback association, complete capture
+attribution through track/ad/DJ/interstitial transitions, callback drain and
+synchronized shutdown, exact-instance skip, stalled-playback recovery, and the
+Classic Generate M3U menu/save-dialog flow remain unaccepted. Native podcast
+MP3 publication and saved-recording metadata refresh remain disabled pending
+ownership, provenance, completeness, preservation, and lifecycle evidence.
+Spotify 1.3.10 remains unsupported despite its exact-DLL static capture-pattern
+audit because speed/decoder checks do not match and the production scanner was
+not directly run against it; 1.3.11 and 1.3.12 remain unsupported. PR #64 stays
+open and unmerged; installation, merge, and official release remain separate
+gates.
+
 ## December 1 Spotify 1.3.10.2586 exact-DLL static audit
 
 The preserved x64 installer stub `outputs/spotify-1.3.10.2586-audit-20261201/spotify_installer-1.3.10.2586.g81a118a22460-x64.exe` is Authenticode-valid from Spotify AB, has ProductVersion `1.3.10.2586.g81a118a22460`, is 161,310,152 bytes, and has SHA-256
