@@ -1,5 +1,47 @@
 # Engineering milestones
 
+## December 1 Spotify 1.3.10.2586 exact-DLL static audit
+
+The preserved x64 installer stub `outputs/spotify-1.3.10.2586-audit-20261201/spotify_installer-1.3.10.2586.g81a118a22460-x64.exe` is Authenticode-valid from Spotify AB, has ProductVersion `1.3.10.2586.g81a118a22460`, is 161,310,152 bytes, and has SHA-256
+`27e57a2a60fc3795d739ffe754b2a2701d9cc2f9a58e896182bcfb68ffb7fd11`. Its extracted x64 `Spotify.dll` is also Authenticode-valid from Spotify AB, ProductVersion `1.3.10.2586`, 44,297,600 bytes, SHA-256
+`1828e414effc4a60a63c946fe304e2c208e7cfe499657fcfce52cc68c8b73a71`.
+
+An independent Python PE mapper found one executable-section match for each of Soggfy's six capture signatures. Every match is inside a function with the expected size, and the source layout-spacing checks pass. This script mirrors the native scanner; the production C++ scanner was not directly run against this DLL. Playback-speed constructor discovery fails, and the exact pinned decoder identity/RVA checks do not match. Therefore 1.3.10 is only a static capture candidate: it remains unsupported, capture stays disabled by the exact-build gate, and playback speed stays fail-closed. No runtime or ABI claim is made. The audit script and JSON report are `outputs/spotify-client-static-audit-20261201.py` and `outputs/spotify-client-static-audit-20261201.json`.
+
+## December 1 run 321: exact-head CI and independent package verification
+
+PR-head commit `1802b4ab84e575e1121e77236128378953cdb8b0` (parent
+`a9691ab3cb03e647af8d8b6aa02d3d73b9bb64fc`) passed all four jobs in
+[CI run 321](https://github.com/wefalltomorrow/Soggfy/actions/runs/46470630783):
+native regressions, both seeded 20,000-iteration ASan/UBSan campaigns, and
+Windows regression/build/package checks.
+
+Independent verification passed for Actions artifact 15403074419 (3,362,167
+bytes; SHA-256
+`bad85d0f6872283b4efcee6515c6690aaceac07a641e70e0382cbcaf9dd73878`) and
+the 35-entry RC88 package (3,364,810 bytes; SHA-256
+`f61ae8037476e8f8bc5b64e63a6be27f12fcc23978dc9a4b5cd52a63f15a978d`). ZIP
+integrity and safe paths, all seven manifest hashes, validation-worker
+binding, AMD64 PE32+ metadata/imports, exact head and parent, and packaged
+source consistency passed. The three release binaries are byte-identical to
+Run 319. Evidence is retained in `outputs/verify_run321_independent.py`,
+`outputs/Soggfy-run321-package-evidence.json`, and
+`outputs/Soggfy-run321-artifact.zip`.
+
+Supplied pinned-client traces through November 30 show 57 listen completions,
+51 successful publications, 782 active exact-identity samples, and 208
+decoder-progress probes. They also show 14 invalid-Ogg refusals and
+identity-protected refusals when existing files did not match. This is useful
+live capture and safe-refusal evidence, but it does not prove decoder-to-track
+ownership or correctness across every transition. Provider/page ownership,
+callback drain and synchronized shutdown, full track/ad/DJ/interstitial
+attribution, exact-instance skip, stalled-playback recovery, and the Classic
+Generate M3U menu/save dialog remain unaccepted. Native podcast MP3 publication
+and saved-recording metadata refresh remain disabled pending their ownership,
+provenance, completeness, preservation, and lifecycle evidence. PR #64 remains
+open and unmerged; live installation and official release remain separate
+gates.
+
 ## December 1 run 320: exact-head CI and independent package verification
 
 PR-head commit `a9691ab3cb03e647af8d8b6aa02d3d73b9bb64fc` (parent
