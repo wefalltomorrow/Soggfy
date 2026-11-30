@@ -65,7 +65,7 @@ int main(){
     assert(!history::AcknowledgeClassicM3UResponse("cancel-2"));
     assert(history::QueueClassicM3UResponse("replacement",history::ClassicM3UResult::Saved));
     history::ui_m3u_responses.at("saved-1").queued_at=0;
-    history::PruneClassicM3UResponses(GetTickCount64());
+    history::PruneClassicM3UResponses(history::kClassicM3UResponseLifetimeMs+1);
     assert(!history::ui_m3u_responses.count("saved-1"));
     assert(history::ui_m3u_responses.size()==history::kClassicM3UResponseLimit-1);
     history::ui_m3u_responses.clear();
