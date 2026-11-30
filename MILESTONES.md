@@ -1,5 +1,41 @@
 # Engineering milestones
 
+## November 30 run 308: exact-head CI and independent package verification
+
+PR-head commit `717fa045c461b79ea5f595af05e39204e6bd86b6`, parented by
+`abf41287e6cd7ea10f9715629615b5625340040a`, passed all four jobs in
+[CI run 308](https://github.com/wefalltomorrow/Soggfy/actions/runs/46371985763):
+native regression tests, both seeded 20,000-iteration ASan/UBSan campaigns, and
+Windows regression/build/package checks.
+
+Independent verification passed for Actions artifact 15355403284 (3,354,329
+bytes; SHA-256
+`97f63b17870b25e3247e28a8526436730da9112763426019313efa17af9a80e8`), which
+contains the 3,356,734-byte RC88 package (SHA-256
+`df5c1e13c35de98c26ccb45b6dda2639b99f09ccd6b57e609e623489c6f046a2`). Checks
+covered outer/inner ZIP integrity, safe paths, all seven manifest hashes,
+required files, validation-helper binding, AMD64 PE32+ metadata/imports, exact
+source head and parent, all 27 packaged source/text comparisons, and the
+embedded Classic M3U fix. The version DLL and launcher hashes are recorded in
+`outputs/Soggfy-run308-package-evidence.json`.
+
+The run-308 release binaries differ from run 307 even though both packages
+record the same GCC 16.2.0 and binutils 2.47.20260726 version strings. The
+workflow updates the MSYS2 package set, while BUILDINFO does not record exact
+package revisions. The available evidence does not establish which build input
+caused the difference. This discrepancy is retained for investigation; it is
+not hidden by the package-integrity result. The package is a verified CI
+candidate, not an official release. Evidence is retained in
+`outputs/verify_run308_independent.py` and
+`outputs/Soggfy-run308-package-evidence.json`.
+
+A read-only workstation recheck on November 30 found Spotify was not running.
+The installed client at `%APPDATA%\Spotify\Spotify.dll` is still version
+1.3.1.234 (42,852,224 bytes; SHA-256
+`210dcf0de1d9641e7860a183205e20bc4d55e659994a4f73f9d9412ddd0e516f`). This
+is the pinned build, not one of Floggfy's 1.3.10.2586, 1.3.11.2657 or
+1.3.12.2778 targets. No newer-client Soggfy runtime trace is available.
+
 ## November 30 run 307: compatibility boundary and independent package verification
 
 PR-head commit abf41287e6cd7ea10f9715629615b5625340040a, parented by

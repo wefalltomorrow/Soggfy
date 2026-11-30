@@ -8,7 +8,7 @@ support has a separate decoder ABI gate.
 
 | Spotify Windows x64 build | Soggfy capture | Soggfy playback speed | Evidence / status |
 | --- | --- | --- | --- |
-| 1.3.1.234.g59d6bf59 | Existing pinned target; latest supplied trace does not show active capture or prove playback-instance attribution/lifecycle | Supported only on this exact build | Pinned Spotify.dll identity checked November 29, 2026 (42,852,224 bytes; SHA-256 `210dcf0de1d9641e7860a183205e20bc4d55e659994a4f73f9d9412ddd0e516f`). Recent diagnostics have no active decoder calls. |
+| 1.3.1.234.g59d6bf59 | Existing pinned target; latest supplied trace does not show active capture or prove playback-instance attribution/lifecycle | Supported only on this exact build | Spotify.dll identity rechecked November 30, 2026 (42,852,224 bytes; SHA-256 `210dcf0de1d9641e7860a183205e20bc4d55e659994a4f73f9d9412ddd0e516f`). Spotify was not running during the recheck. Recent diagnostics have no active decoder calls. |
 | 1.3.10.2586 | Unvalidated; do not claim support | Disabled; fails closed | Listed in Floggfy v1.4.2 upstream startup/hook test claims only. No exact binary or Soggfy runtime trace is present. |
 | 1.3.11.2657 | Unvalidated; do not claim support | Disabled; fails closed | Listed in Floggfy v1.4.2 upstream startup/hook test claims only. No exact binary or Soggfy runtime trace is present. |
 | 1.3.12.2778 | Unvalidated; do not claim support | Disabled; fails closed | Listed in Floggfy v1.4.2 upstream startup/hook test claims only. No exact binary or Soggfy runtime trace is present. |
