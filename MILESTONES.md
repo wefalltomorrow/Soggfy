@@ -37,6 +37,32 @@ recording metadata refresh remain disabled pending ownership, provenance,
 completeness, preservation, and lifecycle proof. No cleanup or retry was
 performed on the user's retained native audio or interrupted intermediate.
 
+## November 30 run 305: exact-head CI and independent package verification
+
+PR-head commit `f1281cf678e52189968323e73393bddc19cab2d1`, parented by
+`1f0088f74cb11b41527f7dc46883fe65f2852615`, passed all four jobs in
+[CI run 305](https://github.com/wefalltomorrow/Soggfy/actions/runs/46352456783):
+native regression tests, both seeded 20,000-iteration ASan/UBSan campaigns,
+and Windows regression/build/package checks. The Windows job covered script
+parsing, media observer behavior, conversion/library-status maintenance,
+publication/settings/logging/metadata/quality, the x64 DLL build, and package
+validation.
+
+Independent verification passed for Actions artifact 15347805650 (3,354,751
+bytes; SHA-256
+`d6df5cf05ea54e0c716d3e90e98344bf9a507ed5e0c8d6c640b6c5bdb5799961`), which
+contains the 3,356,934-byte RC88 package (SHA-256
+`2e1fdfa29e3ab5c8026f1c1e9e0593d82f60cdd871cad5cd19b8a74147b2d499`). Checks
+covered outer/inner ZIP integrity, safe paths, all seven manifest hashes,
+required content, validation-helper binding, AMD64 PE32+ metadata/imports,
+the exact source head and parent, and all 27 packaged source/text comparisons.
+The embedded Classic M3U fix is present, and all three release binaries match
+the independently verified run-294 functional package byte-for-byte. The
+run-305 parent-to-head changes are documentation-only. The verifier and report
+are retained locally in `outputs/verify_run305_independent.py` and
+`outputs/Soggfy-run305-package-evidence.json`. This package is a verified CI
+candidate, not an official release.
+
 ## November 29 run 297: exact-head CI and independent package verification
 
 The current PR head, fdf4ffabe6e96f83e188becd86b3460252387e69, passed all
