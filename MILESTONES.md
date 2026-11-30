@@ -2065,3 +2065,35 @@ isolation, exact-instance skip, or the Classic Generate M3U save dialog.
 Native podcast MP3 publication and saved-recording metadata refresh remain
 disabled. Live installation, merge, and official release remain separately
 gated.
+
+## CI run 300 and independent package verification — November 30, 2026
+
+Code commit 40234e9ffd126b2588a349fa739613937bcce9df, parent
+5f0cc0e23afa3739bcd79b8dc4c9e213e3244254, passed all four jobs in
+[CI run 300](https://github.com/wefalltomorrow/Soggfy/actions/runs/46341401035):
+native tests, both seeded 20,000-iteration ASan/UBSan campaigns, and Windows
+release/build/package checks.
+
+The workflow artifact (ID 15342727470) is 3,352,630 bytes with SHA-256
+b9f46622d729644560856856a041ee9652d092c4fd6d71cc64638e8ad9beb78d. Its RC88
+package is 3,354,826 bytes with SHA-256
+60f8d441b9b3958895161787c405d3c942ef46217b682ed082a3fe954bf70600.
+Independent verification passed outer and inner ZIP integrity, safe paths, all
+seven manifest hashes, required content, validation-helper digest binding,
+AMD64 PE32+ and import checks, exact source head and parent, and all 27 packaged
+source/text comparisons. The embedded Classic M3U fix passed inspection; all
+three release binaries match the run-294 package. The verifier, evidence report,
+downloaded workflow artifact, and extracted RC88 package are preserved in
+outputs/verify_run300_independent.py, outputs/Soggfy-run300-package-evidence.json,
+outputs/Soggfy-Windows-x64-run300.zip, and
+outputs/Soggfy-v3.0.0-rc.88-Windows-x64-run300.zip.
+
+This verifies CI and package integrity for the tested code commit; it does not
+provide the outstanding live-client evidence for provider selection and
+decoder-to-playback-instance ownership, callback drain and synchronized
+teardown, ad/DJ/interstitial isolation through transitions, exact-instance
+skip, or the post-fix Classic Generate M3U save dialog. Native podcast MP3
+publication and saved-recording metadata refresh remain disabled pending
+ownership, provenance, completeness, preservation, and lifecycle evidence.
+PR #64 remains open and unmerged; live installation, merge, and official
+release remain separately gated.
