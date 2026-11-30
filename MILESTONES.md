@@ -2321,6 +2321,41 @@ remain disabled pending ownership, provenance, completeness, preservation, and
 lifecycle evidence. PR #64 remains open and unmerged; live installation, merge,
 and official release remain separately gated.
 
+## CI run 315 and independent package verification — November 30, 2026
+
+Documentation checkpoint commit 40b2f96a1e5ecd3f8c732c742b893b907d5cdf66
+(parent 7c939f8fa7b4fa759d17f781a17d8afad444c109) passed all four jobs in
+[CI run 315](https://github.com/wefalltomorrow/Soggfy/actions/runs/46416198247):
+native tests, both seeded 20,000-iteration ASan/UBSan campaigns, and the Windows
+regression/build/package suite.
+
+Independent verification passed for Actions artifact 15378093430 (3,359,853
+bytes; SHA-256
+d370548b57c48a1796ddd27a17e19bbea0c5ffe680090f615a0508adf96a8e09) and its
+RC88 package (3,362,575 bytes; SHA-256
+6d5736fc859ade0405dc8f3874634868479c2e0411a9518004c50e74d59be345). The
+outer and inner ZIPs passed integrity checks; package paths were safe; all
+seven manifest hashes, required content, helper binding, AMD64 PE32+ metadata
+and imports, exact head and parent, all 27 packaged source/text comparisons,
+and the embedded Classic M3U fix passed. The 35-entry package contains the
+expected seven manifest entries. All three release binaries match the run 314
+package byte-for-byte. The reproducible verifier, evidence report, downloaded
+artifact, and extracted RC88 package are retained under outputs/ as
+verify_run315_independent.py, Soggfy-run315-package-evidence.json,
+Soggfy-Windows-x64-run315.zip, and
+Soggfy-v3.0.0-rc.88-Windows-x64-run315.zip.
+
+This is CI and package evidence, not live Spotify acceptance. Pinned-client
+provider selection, decoder-to-playback ownership, callback drain and
+synchronized teardown, ad/DJ/interstitial isolation through transitions,
+exact-instance skip, and live acceptance of the Classic Generate M3U save
+dialog remain unverified. Spotify 1.3.11 and 1.3.12 fail the current capture
+signature and playback-speed checks; 1.3.10 still lacks an exact DLL audit.
+Native podcast MP3 publication and saved-recording metadata refresh remain
+disabled pending ownership, provenance, completeness, preservation, and
+lifecycle evidence. PR #64 remains open and unmerged; live installation, merge,
+and official release remain separately gated.
+
 ## CI run 302 and independent package verification — November 30, 2026
 
 The documentation-only commit c987ebc9a2ca518149def28814af6436132d72b5,
