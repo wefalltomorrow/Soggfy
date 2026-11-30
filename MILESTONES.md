@@ -1,5 +1,34 @@
 # Engineering milestones
 
+## December 1 run 320: exact-head CI and independent package verification
+
+PR-head commit `a9691ab3cb03e647af8d8b6aa02d3d73b9bb64fc` (parent
+`440c65cf72f0bf97332b27546fbb04799f4d0f9e`) passed all four jobs in
+[CI run 320](https://github.com/wefalltomorrow/Soggfy/actions/runs/46453718701):
+native tests, both seeded 20,000-iteration ASan/UBSan campaigns, and Windows
+regression/build/package checks.
+
+Independent verification passed for Actions artifact 15395119463 (3,361,920
+bytes; SHA-256
+`23f80e0d82713a25db61dc5d25578ff06e19fcd617043f732b3b73aa2204b8e9`) and
+its RC88 package (3,364,569 bytes; SHA-256
+`cac642ba2329fa4f27eee930ac26a7b724015fdf7cd68f573764b43d5ca37ebe`). ZIP
+integrity, safe paths, all seven manifest hashes, validation-worker binding,
+AMD64 PE32+ metadata/imports, exact head and parent, packaged source/text
+consistency, and byte-identical release binaries versus Run 319 passed. The
+verifier, evidence report, artifact, and package are retained under `outputs/`.
+
+This closes the exact-head CI and package-provenance milestone, not retail
+acceptance. Runtime provider selection and decoder-to-playback ownership,
+complete capture attribution through track/ad/DJ/interstitial transitions,
+callback drain and synchronized shutdown, exact-instance skip, stalled-playback
+recovery, and the Classic Generate M3U menu/save-dialog flow remain unverified.
+Spotify 1.3.10 still lacks an exact DLL audit; 1.3.11 and 1.3.12 remain
+unsupported. Native podcast MP3 publication and saved-recording metadata refresh
+remain disabled pending ownership, provenance, completeness, preservation, and
+lifecycle evidence. PR #64 remains open and unmerged; live installation and
+official release remain separate gates.
+
 ## November 30 run 319: exact-head CI and independent package verification
 
 PR-head commit `440c65cf72f0bf97332b27546fbb04799f4d0f9e` (parent
