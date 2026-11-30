@@ -1,5 +1,42 @@
 # Engineering milestones
 
+## November 30 latest submitted live trace
+
+The supplied Soggfy.log records 43 listen_complete and 43 publish intents/
+destinations, followed by 42 publish_done and 42 finished events. It also records
+12 rejected incomplete Ogg streams. The November 29 09:18:30 UTC completion for
+Tropical Bleyage — “Mala - Original Mix” has no finish event. Its 8,832,047-byte
+native Ogg remains beside a 3,670,016-byte
+.soggfy-converting-2992-1.mp3 temporary file. A read-only FFmpeg decode check
+reported “invalid new backstep -1”; the temporary file is incomplete and was
+not published. The process had exited by inspection. The logs do not establish
+why it stopped, so this is recorded as an interrupted conversion, not proof of
+a particular crash cause. The native original was preserved.
+
+The same log records Alex Farell — “All Night Long” publication completing
+four seconds after Skazi — “Hit 'N' Run” started. This supports completed
+publication across a track transition. It does not bind decoder pages to the
+sampled playback instance. The installed Soggfy DLL was rechecked and matches
+the run-294 functional package (SHA-256
+1e57b86f4b49872651b1000b93b9c7e7b5abfe5e1f44de712b967ea3a32239c9). The
+pinned Spotify 1.3.1.234 Spotify.dll matched its pinned artifact in the
+November 29 identity check (42,852,224 bytes; SHA-256
+210dcf0de1d9641e7860a183205e20bc4d55e659994a4f73f9d9412ddd0e516f); this
+establishes file identity only.
+
+Diagnostics end at 2026-11-30 04:07:50 UTC. They contain 4,106 media samples,
+all reporting playing=0, exact_identity=1, ready=0, and active=0; all 1,059
+decoder probes report no calls. The 76 Classic queue queries all report
+queryable=0 and matched=0. Thus the newest diagnostic interval contains no
+active playback/capture sample and no usable queue match. It cannot establish
+provider selection, decoder-to-playback attribution, callback drain and
+synchronized teardown, ad/DJ/interstitial isolation or transitions, exact-
+instance skip, or post-fix Classic Generate M3U/save-dialog acceptance. These
+remain runtime evidence requirements. Native MP3 publication and saved-
+recording metadata refresh remain disabled pending ownership, provenance,
+completeness, preservation, and lifecycle proof. No cleanup or retry was
+performed on the user's retained native audio or interrupted intermediate.
+
 ## November 29 run 297: exact-head CI and independent package verification
 
 The current PR head, fdf4ffabe6e96f83e188becd86b3460252387e69, passed all
