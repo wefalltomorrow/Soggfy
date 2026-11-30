@@ -2518,3 +2518,49 @@ still has no exact client DLL audit. Floggfy v1.4.2's upstream hook claims do
 not substitute for Soggfy-specific ABI, ownership, transition, and lifecycle
 evidence. Raw audit details remain preserved in
 `outputs/spotify-client-static-audit-20261130.json`.
+
+## CI run 314 and independent package verification — November 30, 2026
+
+PR head 7c939f8fa7b4fa759d17f781a17d8afad444c109 (parent
+0cde27e086565aa239fdd9b73bb0b1fc8b2ebee2) passed all four jobs in
+[CI run 314](https://github.com/wefalltomorrow/Soggfy/actions/runs/46412417142):
+native tests, both seeded 20,000-iteration ASan/UBSan campaigns, and Windows
+regression/build/package checks. The source commit adds the metadata-identity
+fixture isolation to the tested branch.
+
+Independent verification passed for Actions artifact 15375703851 (3,359,197
+bytes; SHA-256
+85ba096717476f775deadb8b454f6dafd3551716c2410637dfae59eb9683cb61) and its
+RC88 package (3,361,923 bytes; SHA-256
+56f4984f84fa30a5f650564af30bd29663224e169d103e998aff15dccd95d342). The
+outer and inner ZIPs passed integrity checks; package paths were safe; all
+seven manifest hashes, required content, validation-helper binding, AMD64
+PE32+ metadata/import checks, exact head and parent, all 27 packaged source/
+text comparisons, and the embedded Classic M3U fix passed. The package contains
+35 entries. The helper SHA-256 is
+e6ff0ef534ee3060d3928a2ebe25b0ffb1be04fdaea89aed4017b38af1bf7900. The
+reproducible verifier, JSON evidence, downloaded artifact, and extracted RC88
+package are retained in outputs/verify_run314_independent.py,
+outputs/Soggfy-run314-package-evidence.json,
+outputs/Soggfy-Windows-x64-run314.zip, and
+outputs/Soggfy-v3.0.0-rc.88-Windows-x64-run314.zip.
+
+Compared with run 312, the Soggfy DLL hashes differ while the launcher
+executable is byte-identical. The source interval contains product changes in
+native/metadata_bridge.cpp and native/ui/classic_m3u.js, alongside related
+maintenance, installer, and regression changes; this run-312-to-314 difference
+is consistent with the intervening source revision. The older run-307/run-308
+binary difference remains unexplained because exact MSYS2 package revisions
+were not captured.
+
+This verifies CI and package provenance, not live Spotify compatibility. The
+pinned Windows x64 Spotify 1.3.1.234 target has static signature evidence, but
+live provider selection, decoder-to-playback ownership, callback drain and
+synchronized teardown, ad/DJ/interstitial isolation through transitions,
+exact-instance skip, and acceptance of the Classic Generate M3U save dialog
+remain unverified. Exact Spotify 1.3.11 and 1.3.12 DLLs fail the current
+capture-signature and playback-speed checks; 1.3.10 still lacks an exact DLL
+audit. Native podcast MP3 publication and saved-recording metadata refresh
+remain disabled pending ownership, provenance, completeness, preservation, and
+lifecycle evidence. PR #64 remains open and unmerged; live installation, merge,
+and official release remain separately gated.
