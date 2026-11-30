@@ -1,5 +1,29 @@
 # Engineering milestones
 
+## November 30 run 307: compatibility boundary and independent package verification
+
+PR-head commit abf41287e6cd7ea10f9715629615b5625340040a, parented by
+530388b2953a81ae63f4e2cfa39eda0db206efdb, passed all four jobs in
+[CI run 307](https://github.com/wefalltomorrow/Soggfy/actions/runs/46368608086):
+native regression tests, both seeded 20,000-iteration ASan/UBSan campaigns, and
+Windows regression/build/package checks.
+
+Independent verification passed for Actions artifact 15354426708 (3,356,019
+bytes; SHA-256
+6d94bf3fbe4cd8f50a685d1f577da3b5982980cfc8f962396d1704fde362262a), which
+contains the 3,358,244-byte RC88 package (SHA-256
+7470a6c8baf0f039202536cf827cf4fda3fea5aa7749e7ff6c5791c80f234518). Checks
+covered outer/inner ZIP integrity, safe paths, all seven manifest hashes,
+required files, validation-helper binding, AMD64 PE32+ metadata/imports, exact
+source head and parent, all 27 packaged source/text comparisons, and the
+embedded Classic M3U fix. All three release binaries match the independently
+verified run-306 package byte-for-byte. Evidence is retained locally in
+outputs/verify_run307_independent.py and
+outputs/Soggfy-run307-package-evidence.json. This is a verified CI candidate,
+not an official release. The newer Spotify client boundary and remaining
+runtime evidence requirements are recorded below and in
+SPOTIFY_COMPATIBILITY.md.
+
 ## November 30 run 306: exact-head CI and independent package verification
 
 PR-head commit `530388b2953a81ae63f4e2cfa39eda0db206efdb`, parented by
