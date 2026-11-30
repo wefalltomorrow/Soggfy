@@ -9,9 +9,15 @@ const MAX_TRACKS=10000;
 let exporting=false;
 let pendingSave=null,saveSequence=0;
 const saveSession=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+const acknowledge=id=>{
+  if(!/^[A-Za-z0-9.-]{1,96}$/.test(id))return;
+  try{sgf.send('m3u_ack',id);}catch{}
+};
 window.__soggfyM3UResult=message=>{
   const [id,result]=String(message).split('\x1d');
-  if(!pendingSave||pendingSave.id!==id||!['saved','canceled','failed'].includes(result))return;
+  if(!/^[A-Za-z0-9.-]{1,96}$/.test(id)||!['saved','canceled','failed'].includes(result))return;
+  acknowledge(id);
+  if(!pendingSave||pendingSave.id!==id)return;
   const pending=pendingSave;pendingSave=null;
   clearTimeout(pending.timer);pending.resolve(result);
 };
@@ -20,6 +26,7 @@ function savePlaylist(payload){
     const id=saveSession+'-'+(++saveSequence);
     const timer=setTimeout(()=>{
       if(pendingSave?.id!==id)return;
+      acknowledge(id);
       pendingSave=null;
       reject(Error('Save result not received. Check the save dialog and destination before retrying.'));
     },600000);

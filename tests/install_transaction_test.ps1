@@ -2,7 +2,7 @@ $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 function Assert($Condition, [string]$Message) { if (-not $Condition) { throw $Message } }
 $testRoot = Join-Path ([IO.Path]::GetTempPath()) ('soggfy-installer-test-' + [guid]::NewGuid().ToString('N'))
-$state = @{ case = ''; spotify = ''; package = ''; backup = ''; network = 0; failRestore = $false }
+$state = @{ case = ''; spotify = ''; package = ''; backup = ''; snapshotRoot = ''; network = 0; failRestore = $false }
 # All process/network operations are intercepted; only temporary files are used.
 function Get-CimInstance { throw 'No desktop process lookup in tests' }
 function Get-Process { param($Name, $ErrorAction) return $null }
@@ -17,6 +17,11 @@ function Get-Item {
 }
 function Copy-Item {
     [CmdletBinding()]param([string]$LiteralPath, [string]$Destination, [switch]$Force)
+    $payloadMarker = [IO.Path]::DirectorySeparatorChar + 'files' + [IO.Path]::DirectorySeparatorChar
+    if ($state.case -eq 'snapshot-copy-failure' -and $Destination.Contains($payloadMarker)) {
+        $state.snapshotRoot=Split-Path -Parent (Split-Path -Parent $Destination)
+        throw 'Injected snapshot copy failure'
+    }
     if ($state.case -eq 'dll-failure' -and $LiteralPath -eq (Join-Path $state.package 'version.dll')) {
         throw 'Injected DLL publication failure after helper installation'
     }
@@ -26,6 +31,16 @@ function Copy-Item {
     }
     if ($state.failRestore -and $Destination -eq (Join-Path $state.spotify 'version.dll')) { throw 'Injected restore failure' }
     Microsoft.PowerShell.Management\Copy-Item -LiteralPath $LiteralPath -Destination $Destination -Force:$Force
+}
+function Set-Content {
+    [CmdletBinding()]param([Parameter(ValueFromPipeline=$true)]$InputObject,[string]$LiteralPath,[string]$Encoding)
+    process {
+        if ($state.case -eq 'snapshot-manifest-failure' -and (Split-Path -Leaf $LiteralPath) -eq 'manifest.json') {
+            $state.snapshotRoot=Split-Path -Parent $LiteralPath
+            throw 'Injected snapshot manifest failure'
+        }
+        Microsoft.PowerShell.Management\Set-Content -LiteralPath $LiteralPath -Value $InputObject -Encoding $Encoding
+    }
 }
 function Invoke-WebRequest {
     param([switch]$UseBasicParsing, $Uri, $OutFile)
@@ -51,8 +66,8 @@ try {
     # Remove only the terminal UX trap so expected failures can be caught here.
     $trap = $ast.Find({param($node) $node -is [System.Management.Automation.Language.TrapStatementAst]}, $false)
     $installerText = [IO.File]::ReadAllText($source).Remove($trap.Extent.StartOffset, $trap.Extent.EndOffset-$trap.Extent.StartOffset)
-    foreach ($case in 'success','ini-failure','dll-failure','rollback-failure','spotx-failure','download-failure','wrong-version','backup-conflict','worker-conflict','worker-missing','worker-tampered','worker-descriptor') {
-        $state.case=$case; $state.failRestore=$false; $state.network=0
+    foreach ($case in 'success','ini-failure','dll-failure','rollback-failure','spotx-failure','download-failure','wrong-version','backup-conflict','worker-conflict','worker-missing','worker-tampered','worker-descriptor','snapshot-copy-failure','snapshot-manifest-failure') {
+        $state.case=$case; $state.failRestore=$false; $state.network=0; $state.snapshotRoot=''
         $folder=Join-Path $testRoot $case
         $state.package=Join-Path $folder 'package'; $state.spotify=Join-Path $folder 'spotify'
         $scripts=Join-Path $state.package 'Scripts'
@@ -86,6 +101,10 @@ try {
             & (Join-Path $scripts 'Install.ps1') -SpotifyPath $state.spotify -RunSpotX:($case -in 'spotx-failure','download-failure') -SkipSpotX:($case -notin 'spotx-failure','download-failure')
         } catch { $failed=$true; $failure=$_.Exception.Message }
         Assert ($failed -eq ($case -ne 'success')) "Unexpected result for $case / $failure"
+        if ($case -in 'snapshot-copy-failure','snapshot-manifest-failure') {
+            Assert ($failure -match 'Installation snapshot failed before any installation changes were made') "Snapshot failure was not reported safely: $failure"
+            Assert ($state.snapshotRoot -and -not (Test-Path -LiteralPath $state.snapshotRoot)) "Partial snapshot was retained after $case"
+        }
         if ($case -eq 'success') {
             Assert ([IO.File]::ReadAllText((Join-Path $state.spotify 'version.dll')) -eq 'package-version.dll') 'DLL not installed'
             Assert ([IO.File]::ReadAllText((Join-Path $state.spotify 'version.dll.soggfy-backup')) -eq 'original-version.dll') 'Original DLL backup lost'
@@ -106,7 +125,7 @@ try {
         }
         if ($case -in 'wrong-version','backup-conflict' -or $case -like 'worker-*') { Assert ($state.network -eq 0) 'Preflight invoked SpotX' }
     }
-    Write-Host 'PASS: installation, INI failure, SpotX rollback, pre-repair snapshot, backup retention and preflight'
+    Write-Host 'PASS: install rollback, injected partial-snapshot cleanup, SpotX transaction and preflight'
 } finally {
     $state.failRestore=$false
     foreach ($path in @($testRoot,$state.backup)) {

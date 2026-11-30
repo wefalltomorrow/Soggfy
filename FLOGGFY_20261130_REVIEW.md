@@ -33,6 +33,13 @@ publication.
 
 Source-level decisions:
 
+- Floggfy v1.4.2's unified target is a decoded-output dispatcher discovered
+  with layout checks and playback-pump ownership validation. It observes data
+  after codec input has been consumed; Soggfy's current capture path hooks
+  compressed decoder streams. The dispatcher is not a drop-in replacement for
+  those hooks, and the upstream startup/attachment claims do not establish the
+  callback ABI, stream ownership, transition isolation, or teardown behavior
+  required to enable it in Soggfy.
 - Keep the existing Soggfy capture and Classic implementation. The recent
   runtime trace includes 12 rejected incomplete Ogg streams, so strict rejection
   remains necessary. One publication across a following track transition is

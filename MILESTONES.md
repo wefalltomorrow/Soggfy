@@ -2384,6 +2384,40 @@ refresh remain disabled pending ownership, provenance, completeness,
 preservation, and lifecycle evidence. PR #64 remains open and unmerged; live
 installation, merge, and official release remain separately gated.
 
+## CI run 312 and independent package verification — November 30, 2026
+
+PR head `d18cab1197ef01dfee2d45cb2029098dfc2c6b9f` (parent
+`de906343f56b5f996f72fd5dd673431c3b66c567`) passed all four jobs in
+[CI run 312](https://github.com/wefalltomorrow/Soggfy/actions/runs/46387385524):
+native tests, both seeded 20,000-iteration ASan/UBSan campaigns, and Windows
+regression/build/package checks.
+
+Independent verification passed for Actions artifact 15361908601 (3,356,825
+bytes; SHA-256
+`bc1e4b25a7b75a6efc6611faffbf390de272941ad9f6771880ee484c99cd7382`) and its
+RC88 package (3,359,303 bytes; SHA-256
+`dce3bf01e5e484f7a372e15008044fefb82bc8a61fd145b8b3b92fa9ddb62ec4`). Checks
+covered outer/inner ZIP integrity, safe paths, all seven manifest hashes,
+required content, validation-helper binding, AMD64 PE32+ metadata/imports,
+exact head and parent, all 27 packaged source/text comparisons, and the
+embedded Classic M3U fix. All three release binaries match run 311 byte-for-byte.
+The run-307/run-308 binary difference remains unexplained because exact MSYS2
+package revisions were not recorded. Evidence is retained in
+`outputs/verify_run312_independent.py`,
+`outputs/Soggfy-run312-package-evidence.json`,
+`outputs/Soggfy-Windows-x64-run312.zip`, and
+`outputs/Soggfy-v3.0.0-rc.88-Windows-x64-run312.zip`.
+
+This verifies CI and package provenance, not live Spotify compatibility.
+Provider selection, decoder-to-playback ownership, callback drain and
+synchronized teardown, ad/DJ/interstitial isolation through transitions,
+exact-instance skip, and live acceptance of the post-fix Classic Generate M3U
+save dialog remain unverified. Native MP3 publication and saved-recording
+metadata refresh remain disabled pending ownership, provenance, completeness,
+replacement-preservation, and lifecycle evidence. PR #64 remains open and
+unmerged; live installation, merge, and official release remain separately
+gated.
+
 ## CI run 311 and independent package verification — November 30, 2026
 
 PR head de906343f56b5f996f72fd5dd673431c3b66c567 (parent
@@ -2418,19 +2452,24 @@ official release remain separately gated.
 
 ## Spotify installer identity clarification — November 30, 2026
 
-Read-only inspection of outputs/spotify-1.3.12.2778-readonly/ found one file,
-SpotifyFullSetupX64.exe. Its Authenticode status is Valid with Spotify AB
-as signer, its SHA-256 is
-d3bec6eb33e9216e755783f8a821d90d374172b5f322826110f84dc6614a97f8, and its
-ProductVersion is 1.3.11.2657.gab535a3f4acc. The hash matches the independently
-recorded 1.3.11 installer evidence. Thus the folder label is incorrect; it does
-not provide the Spotify 1.3.12.2778 client binary. The installer was not run,
-and no Spotify.dll was extracted. Soggfy remains unvalidated on 1.3.11 and
-1.3.12, and its playback-speed allowlist remains pinned to
-1.3.1.234.g59d6bf59. Enabling either newer build still requires the exact client
-DLL, static hook/layout validation, and Soggfy runtime evidence for ownership,
-transitions, teardown, skip, and Classic behavior. This evidence correction
-does not change code or authorize live installation, PR merge, or release.
+Read-only inspection found two Spotify AB-signed installer stubs in
+outputs/spotify-1.3.12.2778-readonly/. The file named
+spotify_installer-1.3.12.2778.g3410aa379d36-x64.exe has ProductVersion
+1.3.12.2778.g3410aa379d36 and SHA-256
+afd527ae27a4ff3e654e9e5fbf297735e3135b10dc0dc3bfe4ed52ee58dae37b. The
+SpotifyFullSetupX64.exe file has ProductVersion 1.3.11.2657.gab535a3f4acc and
+SHA-256 d3bec6eb33e9216e755783f8a821d90d374172b5f322826110f84dc6614a97f8.
+Neither installer was run. 7-Zip listed both as PE executables; isolated
+extraction produced PE sections plus an opaque appended payload that 7-Zip
+could not open as an archive. No client Spotify.dll was extracted. A read-only
+scan of the local Spotify install/update locations found only the pinned
+1.3.1.234 Spotify.dll. The preserved installer and extraction directories are
+unchanged evidence; the folder name alone is not client-version evidence.
+Soggfy remains unvalidated on 1.3.10, 1.3.11, and 1.3.12, and playback speed
+remains pinned to 1.3.1.234.g59d6bf59. Enabling a newer build still requires
+its exact client DLL, static hook/layout validation, and Soggfy runtime evidence
+for ownership, transitions, teardown, skip, and Classic behavior. This finding
+does not authorize live installation, PR merge, or release.
 
 ## Pinned Spotify capture and speed signature audit — November 30, 2026
 
@@ -2457,7 +2496,25 @@ and 0xE9B5AB, and the decoder identity string matched at 0x1AA55A8. This is
 static binary evidence that the pinned client satisfies Soggfy's implemented
 discovery checks. It does not establish callback ABI correctness, playback or
 decoder ownership, transition/ad isolation, synchronized shutdown, or live
-capture; the supplied latest diagnostics show no active decoder calls. No
-Spotify 1.3.10, 1.3.11, or 1.3.12 client DLL was available, so no newer build
-was enabled or tested. PR #64 remains open; installation, merge, and release
-remain separately gated.
+capture; the supplied latest diagnostics show no active decoder calls. At the
+time of this pinned-only audit, exact Spotify 1.3.10, 1.3.11, or 1.3.12
+client DLLs were not available. A later direct audit of 1.3.11 and 1.3.12 is
+recorded below; no newer build was enabled or runtime-tested. PR #64 remains
+open; installation, merge, and release remain separately gated.
+
+## Exact Spotify 1.3.11 and 1.3.12 client DLL audit — November 30, 2026
+
+Read-only inspection and independent static PE/signature analysis covered the
+exact x64 Spotify.dll files recovered for 1.3.11.2657 and 1.3.12.2778. The
+1.3.11 file is 44,248,448 bytes, SHA-256
+`d9ac71e4f5e411c26158c429fdce09b4b3027ee0b685c74f4d95efaba7531810`; the
+1.3.12 file is 46,671,232 bytes, SHA-256
+`ac10967ba9a920243a1bec9db4f443283c41338c2df27f43c94dcdf1f78db3bd`. Both
+are AMD64 PE images. All six current Soggfy capture patterns produced zero
+matches in executable sections in both files. Playback-speed constructor
+discovery and fixed pinned-client decoder identity/layout checks also failed
+for both. Keep capture and speed disabled for these builds. Spotify 1.3.10
+still has no exact client DLL audit. Floggfy v1.4.2's upstream hook claims do
+not substitute for Soggfy-specific ABI, ownership, transition, and lifecycle
+evidence. Raw audit details remain preserved in
+`outputs/spotify-client-static-audit-20261130.json`.

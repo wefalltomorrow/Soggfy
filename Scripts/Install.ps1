@@ -115,33 +115,56 @@ function Get-InstallTree([string]$Root) {
     return $items
 }
 
+function Remove-PartialInstallSnapshot([string]$Backup) {
+    $path = [IO.Path]::GetFullPath($Backup)
+    $temp = [IO.Path]::GetFullPath([IO.Path]::GetTempPath()).TrimEnd('\')
+    if ((Split-Path -Parent $path) -ne $temp -or (Split-Path -Leaf $path) -notmatch '^soggfy-install-[0-9a-f]{32}$') {
+        throw 'Invalid partial transaction cleanup path'
+    }
+    if (-not (Test-Path -LiteralPath $path)) { return }
+    # The directory is uniquely created by this snapshot. Validate it before
+    # recursive deletion so a reparse point can never redirect cleanup.
+    Get-InstallTree $path | Out-Null
+    Remove-Item -LiteralPath $path -Recurse -Force
+}
+
 function New-InstallTransaction([string]$Root) {
     $Root = [IO.Path]::GetFullPath($Root).TrimEnd('\')
     if ($Root -eq [IO.Path]::GetPathRoot($Root).TrimEnd('\')) { throw 'Cannot snapshot a volume root' }
     $items = @(Get-InstallTree $Root)
     $backup = Join-Path ([IO.Path]::GetTempPath()) ('soggfy-install-' + [guid]::NewGuid().ToString('N'))
-    $payload = Join-Path $backup 'files'
-    [IO.Directory]::CreateDirectory($payload) | Out-Null
-    $entries = @()
-    foreach ($item in $items) {
-        $relative = $item.FullName.Substring($Root.Length + 1)
-        $entry = [pscustomobject]@{ Path = $relative; Directory = $item.PSIsContainer; Hash = '' }
-        $destination = Join-Path $payload $relative
-        if ($item.PSIsContainer) { [IO.Directory]::CreateDirectory($destination) | Out-Null }
-        else {
-            [IO.Directory]::CreateDirectory((Split-Path -Parent $destination)) | Out-Null
-            $entry.Hash = (Get-FileHash -LiteralPath $item.FullName -Algorithm SHA256).Hash
-            Copy-Item -LiteralPath $item.FullName -Destination $destination -Force
-            if ((Get-FileHash -LiteralPath $destination -Algorithm SHA256).Hash -ne $entry.Hash -or
-                (Get-FileHash -LiteralPath $item.FullName -Algorithm SHA256).Hash -ne $entry.Hash) {
-                throw "Installation changed while taking backup; no installation changes made. Backup: $backup"
+    try {
+        $payload = Join-Path $backup 'files'
+        [IO.Directory]::CreateDirectory($payload) | Out-Null
+        $entries = @()
+        foreach ($item in $items) {
+            $relative = $item.FullName.Substring($Root.Length + 1)
+            $entry = [pscustomobject]@{ Path = $relative; Directory = $item.PSIsContainer; Hash = '' }
+            $destination = Join-Path $payload $relative
+            if ($item.PSIsContainer) { [IO.Directory]::CreateDirectory($destination) | Out-Null }
+            else {
+                [IO.Directory]::CreateDirectory((Split-Path -Parent $destination)) | Out-Null
+                $entry.Hash = (Get-FileHash -LiteralPath $item.FullName -Algorithm SHA256).Hash
+                Copy-Item -LiteralPath $item.FullName -Destination $destination -Force
+                if ((Get-FileHash -LiteralPath $destination -Algorithm SHA256).Hash -ne $entry.Hash -or
+                    (Get-FileHash -LiteralPath $item.FullName -Algorithm SHA256).Hash -ne $entry.Hash) {
+                    throw "Installation changed while taking backup; no installation changes made. Backup: $backup"
+                }
             }
+            $entries += $entry
         }
-        $entries += $entry
+        $transaction = [pscustomobject]@{ Root = $Root; Backup = $backup; Entries = $entries }
+        $transaction | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $backup 'manifest.json') -Encoding UTF8
+        return $transaction
     }
-    $transaction = [pscustomobject]@{ Root = $Root; Backup = $backup; Entries = $entries }
-    $transaction | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $backup 'manifest.json') -Encoding UTF8
-    return $transaction
+    catch {
+        $snapshotFailure = $_.Exception.Message
+        try { Remove-PartialInstallSnapshot $backup }
+        catch {
+            throw "Installation snapshot failed: $snapshotFailure. Safe cleanup also failed; incomplete snapshot retained at '$backup': $($_.Exception.Message)"
+        }
+        throw "Installation snapshot failed before any installation changes were made: $snapshotFailure"
+    }
 }
 
 function Restore-InstallTransaction($Transaction) {
@@ -178,14 +201,7 @@ function Restore-InstallTransaction($Transaction) {
 }
 
 function Remove-InstallTransaction($Transaction) {
-    $path = [IO.Path]::GetFullPath($Transaction.Backup)
-    $temp = [IO.Path]::GetFullPath([IO.Path]::GetTempPath()).TrimEnd('\')
-    if ((Split-Path -Parent $path) -ne $temp -or (Split-Path -Leaf $path) -notmatch '^soggfy-install-[0-9a-f]{32}$') {
-        throw 'Invalid transaction cleanup path'
-    }
-    # Reject reparse points before recursive cleanup, including the root itself.
-    Get-InstallTree $path | Out-Null
-    Remove-Item -LiteralPath $path -Recurse -Force
+    Remove-PartialInstallSnapshot $Transaction.Backup
 }
 
 if ($RunSpotX -and $SkipSpotX) {

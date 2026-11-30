@@ -166,24 +166,48 @@ function Convert-Tree {
 if ($Watch) {
     $watcher = [Soggfy.ConversionWatch]::new($InputPath)
     $reconcileClock = [Diagnostics.Stopwatch]::StartNew()
+    $reconciler = $null
+    $reconcileFiles = [Collections.Generic.Queue[string]]::new()
+    $rescanRequested = $false
     Write-Host "Watching $InputPath for completed Ogg/FLAC captures. Press Ctrl+C to stop."
     try {
         while ($true) {
-            # Startup, overflow and directory changes reconcile the full tree.
-            # A periodic pass recovers lost events without a recursive scan every
-            # two seconds. Events continue to queue while conversion is running.
-            $rescan = $watcher.TakeRescan()
-            if ($rescan -or $reconcileClock.Elapsed.TotalSeconds -ge 60) {
-                Convert-Tree $InputPath
-                $reconcileClock.Restart()
+            if ($watcher.TakeRescan()) { $rescanRequested = $true }
+            if ($null -eq $reconciler -and $reconcileFiles.Count -eq 0 -and
+                ($rescanRequested -or $reconcileClock.Elapsed.TotalSeconds -ge 60)) {
+                $reconciler = [Soggfy.ConversionReconciler]::new($InputPath)
+                $rescanRequested = $false
             }
-            foreach ($path in $watcher.Drain()) { Convert-WatchFile $path }
-            foreach ($path in @($retry.Keys)) {
-                if ([DateTime]::UtcNow -ge $retry[$path].Next) { Convert-WatchFile $path }
+
+            # Bound both the worklist and each lazy tree-walk step. Only one
+            # filesystem entry is converted between watcher-event checks.
+            if ($null -ne $reconciler -and $reconcileFiles.Count -lt 64) {
+                $batch = $reconciler.NextBatch(64 - $reconcileFiles.Count)
+                foreach ($path in $batch.Paths) { $reconcileFiles.Enqueue($path) }
+                if ($batch.IsComplete) {
+                    $reconciler.Dispose()
+                    $reconciler = $null
+                    $reconcileClock.Restart()
+                }
+            }
+
+            $events = $watcher.Drain(1)
+            if ($events.Count -gt 0) {
+                Convert-WatchFile $events[0]
+            } elseif ($reconcileFiles.Count -gt 0) {
+                Convert-WatchFile $reconcileFiles.Dequeue()
+            } else {
+                foreach ($path in @($retry.Keys | Select-Object -First 16)) {
+                    if ([DateTime]::UtcNow -ge $retry[$path].Next) {
+                        Convert-WatchFile $path
+                        break
+                    }
+                }
             }
             Start-Sleep -Milliseconds 500
         }
     } finally {
+        if ($null -ne $reconciler) { $reconciler.Dispose() }
         $watcher.Dispose()
     }
 } else {

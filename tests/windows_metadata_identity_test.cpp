@@ -46,16 +46,50 @@ history::Browser* ReceiveSyncClient(const void*,history::Client* client,const hi
 void* ReceiveViewClient(history::Client* client,const history::String*,const void*,void*,void*,void*){received_client=client;return &browser.api;}
 }
 int main(){
-    // Native acknowledgements retain their request IDs and remain bounded.
+    // Classic M3U results remain retryable until the UI acknowledges them.
     history::QueueClassicM3UResponse("saved-1",history::ClassicM3UResult::Saved);
     history::QueueClassicM3UResponse("cancel-2",history::ClassicM3UResult::Canceled);
     history::QueueClassicM3UResponse("failed-3",history::ClassicM3UResult::Failed);
     assert(history::ui_m3u_responses.size()==3);
-    assert(history::ui_m3u_responses[0]==std::string("saved-1")+char(29)+"saved");
-    assert(history::ui_m3u_responses[1]==std::string("cancel-2")+char(29)+"canceled");
-    for(int i=0;i<20;++i)history::QueueClassicM3UResponse(std::to_string(i),history::ClassicM3UResult::Failed);
-    assert(history::ui_m3u_responses.size()==8);
+    assert(history::ui_m3u_responses.at("saved-1").message==std::string("saved-1")+char(29)+"saved");
+    assert(history::ui_m3u_responses.at("cancel-2").message==std::string("cancel-2")+char(29)+"canceled");
+    for(int i=0;i<static_cast<int>(history::kClassicM3UResponseLimit)-3;++i)
+        assert(history::QueueClassicM3UResponse(std::to_string(i),history::ClassicM3UResult::Failed));
+    assert(history::ui_m3u_responses.size()==history::kClassicM3UResponseLimit);
+    assert(history::ui_m3u_responses.at("0").message==std::string("0")+char(29)+"failed");
+    assert(history::PendingClassicM3UResponses().size()==history::kClassicM3UResponseLimit);
+    assert(history::PendingClassicM3UResponses().size()==history::kClassicM3UResponseLimit);
+    assert(!history::QueueClassicM3UResponse("overflow",history::ClassicM3UResult::Failed));
+    assert(!history::ui_m3u_responses.count("overflow"));
+    assert(history::AcknowledgeClassicM3UResponse("cancel-2"));
+    assert(!history::AcknowledgeClassicM3UResponse("cancel-2"));
+    assert(history::QueueClassicM3UResponse("replacement",history::ClassicM3UResult::Saved));
+    history::ui_m3u_responses.at("saved-1").queued_at=0;
+    history::PruneClassicM3UResponses(GetTickCount64());
+    assert(!history::ui_m3u_responses.count("saved-1"));
+    assert(history::ui_m3u_responses.size()==history::kClassicM3UResponseLimit-1);
     history::ui_m3u_responses.clear();
+    // The acknowledgement route must stay live when the optional Classic UI is
+    // disabled. Point the test settings at this isolated test directory.
+    wchar_t module_path[MAX_PATH]{};
+    assert(GetModuleFileNameW(GetModuleHandleW(nullptr),module_path,MAX_PATH)>0);
+    wchar_t* module_slash=wcsrchr(module_path,L'\\');
+    assert(module_slash);*module_slash=0;
+    const std::wstring test_directory=module_path;
+    const std::wstring test_ini=test_directory+L"\\SpotifyHistory.ini";
+    assert(GetFileAttributesW(test_ini.c_str())==INVALID_FILE_ATTRIBUTES&&GetLastError()==ERROR_FILE_NOT_FOUND);
+    assert(WritePrivateProfileStringW(L"Soggfy",L"Classic UI",L"0",test_ini.c_str()));
+    assert(WritePrivateProfileStringW(L"To Disk",L"Save Location",test_directory.c_str(),test_ini.c_str()));
+    assert(WritePrivateProfileStringW(L"To Disk",L"LogLevel",L"0",test_ini.c_str()));
+    assert(WritePrivateProfileStringW(L"To Disk",L"Log",L"0",test_ini.c_str()));
+    history::InitSettings(GetModuleHandleW(nullptr));
+    assert(DeleteFileW(test_ini.c_str()));
+    assert(!history::GetSettings().classic_ui);
+    assert(history::QueueClassicM3UResponse("disabled-ui",history::ClassicM3UResult::Saved));
+    wchar_t ack_message[]=L"SOGGFY_UI_V1:m3u_ack=disabled-ui";
+    history::String ack{ack_message,wcslen(ack_message),nullptr};
+    assert(history::ClassicUiMessage(&ack));
+    assert(!history::ui_m3u_responses.count("disabled-ui"));
     const std::string header=std::string("test.m3u8")+char(31)+"Playlist"+char(30);
     const std::string row=std::string("10")+char(31)+"Artist"+char(31)+"Title"+char(31)+"C:/Music/song.flac";
     std::wstring suggested;std::string playlist;std::vector<history::ClassicM3UEntry> entries;

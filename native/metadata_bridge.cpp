@@ -20,6 +20,7 @@
 #include <array>
 #include <cstdio>
 #include <cstring>
+#include <map>
 #include <new>
 namespace history { namespace {
 struct Base {size_t size;void(*add)(Base*);int(*release)(Base*);int(*one)(Base*);int(*any)(Base*);};
@@ -261,10 +262,13 @@ struct Message { ULONGLONG time=0; char data[131073];size_t length=0;};
 static std::array<Message,4> messages;static size_t head=0,tail=0,count=0;static HANDLE message_event=nullptr;
 static SRWLOCK ui_status_lock=SRWLOCK_INIT;
 static std::string ui_status_request,ui_status_response;
-static std::vector<std::string> ui_m3u_responses;
+struct ClassicM3UResponse {std::string message;ULONGLONG queued_at=0;};
+static std::map<std::string,ClassicM3UResponse> ui_m3u_responses;
 static std::atomic<uint64_t> ui_status_sequence{0};
 static HANDLE status_event=nullptr;
 static constexpr size_t kClassicStatusBatchLimit=128;
+static constexpr size_t kClassicM3UResponseLimit=64;
+static constexpr ULONGLONG kClassicM3UResponseLifetimeMs=11*60*1000;
 
 static std::vector<ClassicTrackQuery> ParseClassicStatusBatch(const std::string& data) {
  std::vector<ClassicTrackQuery> out;
@@ -320,19 +324,48 @@ static void ProcessClassicStatusRequest() {
  AcquireSRWLockExclusive(&ui_status_lock);ui_status_response=std::move(result);ReleaseSRWLockExclusive(&ui_status_lock);
  SchedulePoll();
 }
-static void QueueClassicM3UResponse(const std::string& id,ClassicM3UResult result) {
- const char* status=result==ClassicM3UResult::Saved?"saved":result==ClassicM3UResult::Canceled?"canceled":"failed";
+static void PruneClassicM3UResponses(ULONGLONG now) {
+ for(auto it=ui_m3u_responses.begin();it!=ui_m3u_responses.end();) {
+  const auto queued=it->second.queued_at;
+  if(now>=queued&&now-queued>kClassicM3UResponseLifetimeMs)it=ui_m3u_responses.erase(it);
+  else ++it;
+ }
+}
+static std::vector<std::string> PendingClassicM3UResponses() {
+ std::vector<std::string> pending;
  AcquireSRWLockExclusive(&ui_status_lock);
+ PruneClassicM3UResponses(GetTickCount64());
+ pending.reserve(ui_m3u_responses.size());
+ for(const auto& entry:ui_m3u_responses)pending.push_back(entry.second.message);
+ ReleaseSRWLockExclusive(&ui_status_lock);
+ return pending;
+}
+static bool AcknowledgeClassicM3UResponse(const std::string& id) {
+ AcquireSRWLockExclusive(&ui_status_lock);
+ const bool removed=ui_m3u_responses.erase(id)!=0;
+ ReleaseSRWLockExclusive(&ui_status_lock);
+ return removed;
+}
+static bool QueueClassicM3UResponse(const std::string& id,ClassicM3UResult result) {
+ const char* status=result==ClassicM3UResult::Saved?"saved":result==ClassicM3UResult::Canceled?"canceled":"failed";
+ bool queued=false;
+ AcquireSRWLockExclusive(&ui_status_lock);
+ PruneClassicM3UResponses(GetTickCount64());
  try {
-  if(ui_m3u_responses.size()>=8)ui_m3u_responses.erase(ui_m3u_responses.begin());
-  ui_m3u_responses.push_back(id+char(0x1d)+status);
+  auto found=ui_m3u_responses.find(id);
+  if(found!=ui_m3u_responses.end()) {
+   found->second={id+char(0x1d)+status,GetTickCount64()};queued=true;
+  } else if(ui_m3u_responses.size()<kClassicM3UResponseLimit) {
+   ui_m3u_responses.emplace(id,ClassicM3UResponse{id+char(0x1d)+status,GetTickCount64()});queued=true;
+  }
  }catch(...) {ReleaseSRWLockExclusive(&ui_status_lock);throw;}
  ReleaseSRWLockExclusive(&ui_status_lock);
+ if(!queued) {HistoryLog("classic M3U result queue is full; result was not retained");return false;}
  SchedulePoll();
+ return true;
 }
 static void FlushClassicStatusResponse(Frame* frame) {
- std::vector<std::string> saves;
- AcquireSRWLockExclusive(&ui_status_lock);saves.swap(ui_m3u_responses);ReleaseSRWLockExclusive(&ui_status_lock);
+ const auto saves=PendingClassicM3UResponses();
  for(const auto& save:saves) {
   auto encoded=PercentEncode(save);
   ExecuteFrameCode(frame,L"if(window.__soggfyM3UResult)window.__soggfyM3UResult(decodeURIComponent(\""+
@@ -459,12 +492,18 @@ static bool ClassicUiMessage(const String* text) {
  constexpr wchar_t prefix[]=L"SOGGFY_UI_V1:";
  constexpr size_t n=sizeof(prefix)/sizeof(*prefix)-1;
  if(!text||!text->str||text->length<=n||text->length>n+1048576||wmemcmp(text->str,prefix,n))return false;
- if(!GetSettings().classic_ui)return true;
  const wchar_t* body=text->str+n;size_t length=text->length-n;
  const wchar_t* equal=std::find(body,body+length,L'=');
  if(equal==body+length)return true;
  std::wstring key(body,size_t(equal-body));
  const auto decoded=PercentDecode(equal+1,size_t(body+length-equal-1));
+ if(key==L"m3u_ack") {
+  if(!decoded.empty()&&decoded.size()<=96&&
+     decoded.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-.")==std::string::npos)
+   AcknowledgeClassicM3UResponse(decoded);
+  return true;
+ }
+ if(!GetSettings().classic_ui)return true;
  bool ok=true;
  auto flag=[&]()->bool{return decoded=="1"||decoded=="true";};
  if(key==L"sync") {}

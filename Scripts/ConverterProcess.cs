@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.IO;
 using System.Runtime.InteropServices;
@@ -41,14 +42,108 @@ namespace Soggfy {
             }
         }
         public string[] Drain() {
+            return Drain(Int32.MaxValue);
+        }
+        public string[] Drain(int maximum) {
+            if (maximum < 0) throw new ArgumentOutOfRangeException("maximum");
             lock (gate) {
-                var result = new string[paths.Count]; paths.CopyTo(result); paths.Clear(); return result;
+                var result = new System.Collections.Generic.List<string>(Math.Min(maximum, paths.Count));
+                var iterator = paths.GetEnumerator();
+                while (result.Count < maximum && iterator.MoveNext()) result.Add(iterator.Current);
+                foreach (string path in result) paths.Remove(path);
+                return result.ToArray();
             }
         }
         public bool TakeRescan() { lock (gate) { bool result = rescan; rescan = false; return result; } }
         public void Dispose() {
             lock (gate) { if (disposed) return; disposed = true; paths.Clear(); }
             watcher.Dispose();
+        }
+    }
+
+    public sealed class ConversionReconciliationBatch {
+        public readonly string[] Paths;
+        public readonly int EntriesVisited;
+        public readonly bool IsComplete;
+        internal ConversionReconciliationBatch(string[] paths, int entriesVisited, bool complete) {
+            Paths = paths; EntriesVisited = entriesVisited; IsComplete = complete;
+        }
+    }
+
+    // A lazy, resumable tree walk. Every filesystem entry consumes one unit of
+    // budget, so callers can return to watcher events between bounded steps.
+    public sealed class ConversionReconciler : IDisposable {
+        private readonly System.Collections.Generic.Stack<string> directories =
+            new System.Collections.Generic.Stack<string>();
+        private IEnumerator<string> current;
+        private bool disposed;
+
+        public ConversionReconciler(string root) {
+            string fullPath = Path.GetFullPath(root);
+            FileAttributes attributes = File.GetAttributes(fullPath);
+            if ((attributes & FileAttributes.Directory) == 0 ||
+                (attributes & FileAttributes.ReparsePoint) != 0)
+                throw new IOException("Reconciliation root must be a real directory.");
+            directories.Push(fullPath);
+        }
+
+        public ConversionReconciliationBatch NextBatch(int maximumEntries) {
+            if (disposed) throw new ObjectDisposedException("ConversionReconciler");
+            if (maximumEntries <= 0) throw new ArgumentOutOfRangeException("maximumEntries");
+            var paths = new System.Collections.Generic.List<string>();
+            int visited = 0;
+            while (visited < maximumEntries) {
+                if (current == null) {
+                    if (directories.Count == 0) break;
+                    string directory = directories.Pop();
+                    try { current = Directory.EnumerateFileSystemEntries(directory).GetEnumerator(); }
+                    catch (Exception error) {
+                        if (!IsAccessError(error)) throw;
+                        continue;
+                    }
+                }
+
+                bool hasNext;
+                try { hasNext = current.MoveNext(); }
+                catch (Exception error) {
+                    if (!IsAccessError(error)) throw;
+                    current.Dispose(); current = null;
+                    continue;
+                }
+                if (!hasNext) { current.Dispose(); current = null; continue; }
+
+                string path = current.Current;
+                visited++;
+                FileAttributes attributes;
+                try { attributes = File.GetAttributes(path); }
+                catch (Exception error) {
+                    if (!IsAccessError(error)) throw;
+                    continue;
+                }
+                if ((attributes & FileAttributes.ReparsePoint) != 0) continue;
+                if ((attributes & FileAttributes.Directory) != 0) {
+                    directories.Push(path);
+                    continue;
+                }
+                string extension = Path.GetExtension(path);
+                if (String.Equals(extension, ".ogg", StringComparison.OrdinalIgnoreCase) ||
+                    String.Equals(extension, ".flac", StringComparison.OrdinalIgnoreCase))
+                    paths.Add(path);
+            }
+            bool complete = current == null && directories.Count == 0;
+            return new ConversionReconciliationBatch(paths.ToArray(), visited, complete);
+        }
+
+        private static bool IsAccessError(Exception error) {
+            return error is IOException || error is UnauthorizedAccessException ||
+                error is System.Security.SecurityException;
+        }
+
+        public void Dispose() {
+            if (disposed) return;
+            disposed = true;
+            if (current != null) { current.Dispose(); current = null; }
+            directories.Clear();
         }
     }
 
