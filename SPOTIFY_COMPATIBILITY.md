@@ -8,10 +8,38 @@ support has a separate decoder ABI gate.
 
 | Spotify Windows x64 build | Soggfy capture | Soggfy playback speed | Evidence / status |
 | --- | --- | --- | --- |
-| 1.3.1.234.g59d6bf59 | Existing pinned target; latest supplied trace does not show active capture or prove playback-instance attribution/lifecycle | Supported only on this exact build | Spotify.dll identity rechecked November 30, 2026 (42,852,224 bytes; SHA-256 `210dcf0de1d9641e7860a183205e20bc4d55e659994a4f73f9d9412ddd0e516f`). Spotify was not running during the recheck. Recent diagnostics have no active decoder calls. |
+| 1.3.1.234.g59d6bf59 | Pinned binary passes unique static capture-signature/function-boundary/layout checks; live capture ownership and teardown remain unverified | Supported only on this exact build | Spotify.dll identity rechecked November 30, 2026 (42,852,224 bytes; SHA-256 `210dcf0de1d9641e7860a183205e20bc4d55e659994a4f73f9d9412ddd0e516f`). All six capture patterns were unique in executable sections and mapped to expected exception-table function ranges; layout gaps passed the code's consistency limits. Three playback-speed byte fingerprints and the decoder name matched. Static evidence does not prove hook ABI semantics or runtime playback attribution. Spotify was not running during the recheck; recent diagnostics have no active decoder calls. |
 | 1.3.10.2586 | Unvalidated; do not claim support | Disabled; fails closed | Listed in Floggfy v1.4.2 upstream startup/hook test claims only. No exact binary or Soggfy runtime trace is present. |
 | 1.3.11.2657 | Unvalidated; do not claim support | Disabled; fails closed | Floggfy v1.4.2 reports startup/hook checks only. The Spotify x64 full installer inspected November 30, 2026 reports ProductVersion `1.3.11.2657.gab535a3f4acc`, is Spotify AB Authenticode-signed, and has SHA-256 `d3bec6eb33e9216e755783f8a821d90d374172b5f322826110f84dc6614a97f8`. No client `Spotify.dll` or Soggfy runtime trace was obtained, so this does not validate compatibility. |
 | 1.3.12.2778 | Unvalidated; do not claim support | Disabled; fails closed | Listed in Floggfy v1.4.2 upstream startup/hook test claims only. No exact binary or Soggfy runtime trace is present. |
+
+### Local installer identity correction — November 30, 2026
+
+The preserved directory outputs/spotify-1.3.12.2778-readonly/ is
+misnamed: its only file, SpotifyFullSetupX64.exe, has Spotify AB Authenticode
+status Valid, SHA-256
+d3bec6eb33e9216e755783f8a821d90d374172b5f322826110f84dc6614a97f8, and
+embedded ProductVersion 1.3.11.2657.gab535a3f4acc. This hash matches the
+separate 1.3.11 installer evidence record. The installer was not executed and
+no client Spotify.dll was extracted; this is not a 1.3.12 client binary or
+Soggfy compatibility test. Preserve the directory as-is, but do not use its
+name as version evidence.
+
+### Pinned-client static hook audit — November 30, 2026
+
+The installed pinned Spotify.dll was read-only checked by SHA-256 and PE
+machine, then compared with Soggfy's current capture and playback-speed
+signatures. The six capture signatures each had one executable-section match,
+each match was contained by one x64 exception-table function of the expected
+size, and the six function RVAs passed the source layout-spacing checks. The
+three playback-speed instruction fingerprints at RVAs 0xE9B3A0, 0xE9B518,
+and 0xE9B5AB matched, as did the "snd-decoder" identity string. This confirms
+that the pinned binary still satisfies the implemented static discovery
+guards. It does not validate callback calling semantics, decoder ownership,
+track/ad transitions, shutdown, or user-visible behavior; the supplied latest
+runtime diagnostics still do not show active decoding. Exact newer-client
+binaries remain unavailable, so this baseline audit does not enable Spotify
+1.3.10, 1.3.11, or 1.3.12.
 
 Floggfy's upstream v1.4.2 release notes mention the four builds above, but
 those results do not transfer to Soggfy: Soggfy has its own hook patterns,

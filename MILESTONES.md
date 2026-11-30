@@ -2383,3 +2383,81 @@ remain unverified. Native podcast MP3 publication and saved-recording metadata
 refresh remain disabled pending ownership, provenance, completeness,
 preservation, and lifecycle evidence. PR #64 remains open and unmerged; live
 installation, merge, and official release remain separately gated.
+
+## CI run 311 and independent package verification — November 30, 2026
+
+PR head de906343f56b5f996f72fd5dd673431c3b66c567 (parent
+65e4b9e43da429f006df032afe64cbc3560e5188) passed all four jobs in
+[CI run 311](https://github.com/wefalltomorrow/Soggfy/actions/runs/46380686794):
+native tests, both seeded 20,000-iteration ASan/UBSan campaigns, and Windows
+regression/build/package checks.
+
+Independent verification passed for Actions artifact 15358818776 (3,355,393
+bytes; SHA-256
+da4ce819352c56bff68906c45871c2aa86003d77aa00342ac4e04ecad79ea0a3) and its
+RC88 package (3,357,782 bytes; SHA-256
+0bc05169bf112d2212b3847d98d690fd9d432f771db56c4c0e04241ca0fa6f57). Outer
+and inner ZIP integrity, safe paths, all seven manifest hashes, required
+content, validation-helper binding, AMD64 PE32+ metadata/imports, exact head
+and parent, all 27 packaged source/text comparisons, and the embedded Classic
+M3U fix passed. The verifier and evidence are retained in
+outputs/verify_run311_independent.py and
+outputs/Soggfy-run311-package-evidence.json; the downloaded artifact and RC88
+package are also preserved under outputs/. All three release binaries match
+run 309 byte-for-byte. The earlier run-307/run-308 binary difference remains
+unexplained because the exact MSYS2 package revisions were not captured.
+
+This verifies CI and package integrity, not live Spotify acceptance. Provider
+selection and decoder-to-playback-instance ownership, callback drain and
+synchronized teardown, ad/DJ/interstitial isolation through transitions,
+exact-instance skip, and the post-fix Classic Generate M3U save dialog remain
+unverified. Native MP3 publication and saved-recording metadata refresh remain
+disabled pending identity, provenance, completeness, preservation and lifecycle
+evidence. PR #64 remains open and unmerged; live installation, merge and
+official release remain separately gated.
+
+## Spotify installer identity clarification — November 30, 2026
+
+Read-only inspection of outputs/spotify-1.3.12.2778-readonly/ found one file,
+SpotifyFullSetupX64.exe. Its Authenticode status is Valid with Spotify AB
+as signer, its SHA-256 is
+d3bec6eb33e9216e755783f8a821d90d374172b5f322826110f84dc6614a97f8, and its
+ProductVersion is 1.3.11.2657.gab535a3f4acc. The hash matches the independently
+recorded 1.3.11 installer evidence. Thus the folder label is incorrect; it does
+not provide the Spotify 1.3.12.2778 client binary. The installer was not run,
+and no Spotify.dll was extracted. Soggfy remains unvalidated on 1.3.11 and
+1.3.12, and its playback-speed allowlist remains pinned to
+1.3.1.234.g59d6bf59. Enabling either newer build still requires the exact client
+DLL, static hook/layout validation, and Soggfy runtime evidence for ownership,
+transitions, teardown, skip, and Classic behavior. This evidence correction
+does not change code or authorize live installation, PR merge, or release.
+
+## Pinned Spotify capture and speed signature audit — November 30, 2026
+
+Read-only static audit of the installed Spotify x64 1.3.1.234.g59d6bf59
+Spotify.dll (42,852,224 bytes; SHA-256
+210dcf0de1d9641e7860a183205e20bc4d55e659994a4f73f9d9412ddd0e516f) confirmed
+PE machine AMD64 and image size 0x2917000. Each of Soggfy's six capture byte
+patterns had exactly one match in an executable section. Each match was
+contained in exactly one x64 exception-table function, with the expected
+function-size range; the target RVAs also passed the discovery code's ordered
+layout-gap checks:
+
+| Target | Function RVA | Gap from prior target |
+| --- | ---: | ---: |
+| FLAC error | 0xE959D0 | — |
+| FLAC init | 0xE95F2C | 0x55C |
+| FLAC read | 0xE9663C | 0x710 |
+| FLAC frame | 0xE969F4 | 0x3B8 |
+| Format sniff | 0xE9C550 | 0x5B5C |
+| Ogg page seek | 0xEBEF18 | 0x229C8 |
+
+The playback-speed dispatcher fingerprints matched at 0xE9B3A0, 0xE9B518,
+and 0xE9B5AB, and the decoder identity string matched at 0x1AA55A8. This is
+static binary evidence that the pinned client satisfies Soggfy's implemented
+discovery checks. It does not establish callback ABI correctness, playback or
+decoder ownership, transition/ad isolation, synchronized shutdown, or live
+capture; the supplied latest diagnostics show no active decoder calls. No
+Spotify 1.3.10, 1.3.11, or 1.3.12 client DLL was available, so no newer build
+was enabled or tested. PR #64 remains open; installation, merge, and release
+remain separately gated.
