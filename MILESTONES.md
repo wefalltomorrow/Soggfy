@@ -1,5 +1,40 @@
 # Engineering milestones
 
+## November 30 run 318: exact-head CI and independent package verification
+
+PR-head commit `db7cfe145de851085607aeb8906068668ac84de9` (parent
+`d3e28f4421e919b675e26904c3e359001e443da3`) passed all four jobs in
+[CI run 318](https://github.com/wefalltomorrow/Soggfy/actions/runs/46443941151):
+native tests, two seeded 20,000-iteration ASan/UBSan campaigns, and Windows
+regression/build/package checks.
+
+Independent verification passed for Actions artifact 15392780972 (3,361,135
+bytes; SHA-256
+`2f19c3c587477f92273a478584cf33df6cd8085a9d44f2b86dc1d6253a5254f9`), containing
+the 3,363,804-byte RC88 package (SHA-256
+`8788365e4b0d1bd684001521e04943c86b4e4617266515f514d9af4653719ad3`). ZIP integrity,
+safe paths, all seven manifest hashes, helper binding, AMD64 PE32+ metadata and
+imports, exact head and parent, all 27 packaged source/text comparisons, and
+the embedded Classic M3U fix passed. All three packaged release binaries match
+Run 317 byte-for-byte: `version.dll` and `Launcher/Soggfy.dll` SHA-256
+`9c665ad05b17961158779e78ce4475b5a6f2fae4bd45f02801821274c0176214`; launcher
+SHA-256 `2e1ec04508c7ce627f9ff08b88b0328ccf0f56f3cb99b0f535eab544cbfd3cf0`.
+Run 318 changes packaged documentation only. The independent verifier, JSON
+report, and workflow artifact/package are retained under `outputs/`.
+
+This run confirms CI and package provenance, not live retail acceptance. The
+pinned Spotify 1.3.1.234 runtime evidence still does not establish the selected
+native provider, decoder-to-playback ownership, complete attribution through
+track/ad/DJ/interstitial transitions, callback drain and synchronized shutdown,
+exact-instance skip, stalled-playback recovery, or the Classic Generate M3U
+menu/save-dialog flow. Native podcast MP3 publication and saved-recording
+metadata refresh remain disabled pending ownership, provenance, completeness,
+preservation, and lifecycle evidence. Spotify 1.3.10 lacks an exact DLL audit;
+1.3.11 and 1.3.12 remain unsupported after static signature checks. The public
+RC88 prerelease has not been updated with this candidate. PR #64 remains open
+and unmerged; live installation, merge, and official release remain separate
+gates.
+
 ## November 30 run 317: paused-clock fix, CI/package verification, and live trace
 
 PR-head commit `d3e28f4421e919b675e26904c3e359001e443da3` (parent
