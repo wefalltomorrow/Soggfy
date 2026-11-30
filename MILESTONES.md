@@ -1,5 +1,34 @@
 # Engineering milestones
 
+## November 30 run 319: exact-head CI and independent package verification
+
+PR-head commit `440c65cf72f0bf97332b27546fbb04799f4d0f9e` (parent
+`db7cfe145de851085607aeb8906068668ac84de9`) passed all four jobs in CI run 319:
+native tests, both seeded 20,000-iteration ASan/UBSan campaigns, and the Windows
+regression/build/package suite.
+
+Independent verification passed for Actions artifact 15395086243 (3,361,612
+bytes; SHA-256
+`c0d3bb8cb9ff84854442337dbc6e04965d185766165fb9a718efe46ec990c6d5`) and its
+RC88 package (3,364,260 bytes; SHA-256
+`b27db985d8fa58d0c8445c7d4061db144368dd6f49b99d0c224f84850f55ecab`). ZIP
+integrity, safe paths, all seven manifest hashes, helper binding, AMD64 PE32+
+metadata/imports, exact head and parent, all 27 packaged source/text comparisons,
+and the embedded Classic M3U fix passed. All three release binaries match Run 318
+byte-for-byte. The verifier, JSON report, and package are retained under
+`outputs/`.
+
+This closes the exact-head CI and package-provenance milestone, not live retail
+acceptance. Runtime provider selection and decoder-to-playback ownership,
+complete capture attribution through track/ad/DJ/interstitial transitions,
+callback drain and synchronized shutdown, exact-instance skip, stalled-playback
+recovery, and the Classic Generate M3U menu/save-dialog flow remain unverified.
+Native podcast MP3 publication and saved-recording metadata refresh remain
+disabled pending ownership, provenance, completeness, preservation, and lifecycle
+evidence. Spotify 1.3.10 still lacks an exact DLL audit; 1.3.11 and 1.3.12 remain
+unsupported. PR #64 remains open and unmerged; live installation and official
+release remain separate gates.
+
 ## November 30 run 318: exact-head CI and independent package verification
 
 PR-head commit `db7cfe145de851085607aeb8906068668ac84de9` (parent
