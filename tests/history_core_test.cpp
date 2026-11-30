@@ -108,14 +108,26 @@ int main() {
           "live terminal sample records a near-end pause");
     check(live_boundary_transition.Observe("two",0.6,343,true,318.6,1,true)=="one",
           "track transition accepts the observed 394 ms terminal lag");
+    Listen delayed_paused_endpoint;
+    delayed_paused_endpoint.Observe("one",0,200,true,0);
+    for(int second=1;second<=198;second++)
+        delayed_paused_endpoint.Observe("one",second,200,true,second);
+    delayed_paused_endpoint.Observe("one",198.55,200,true,198.55);
+    check(delayed_paused_endpoint.Observe("one",199.077,200,false,199.081).empty() &&
+          delayed_paused_endpoint.near_end_pause_pending,
+          "paused terminal clock lag under one second is retained for confirmation");
+    check(delayed_paused_endpoint.Observe("one",199.605,200,false,199.613).empty(),
+          "late paused endpoint remains pending until the next track identity");
+    check(delayed_paused_endpoint.Observe("two",0.684,205.212,true,200.159,1,true)=="one",
+          "confirmed paused endpoint completes on the following track transition");
     Listen early_near_end_pause;
     early_near_end_pause.Observe("one",0,10,true,0);
     for(int second=1;second<=9;second++)
         early_near_end_pause.Observe("one",second,10,true,second);
     check(early_near_end_pause.Observe("one",9.4,10,false,9.412).empty() &&
-          !early_near_end_pause.near_end_pause_pending &&
+          early_near_end_pause.near_end_pause_pending &&
           early_near_end_pause.Observe("two",0,10,true,10.4,1,true).empty(),
-          "a pause with 600 ms remaining is not completed by a track transition");
+          "a pause with 600 ms remaining is not completed without final-position confirmation");
     Listen expired_near_end_pause;
     expired_near_end_pause.Observe("one",0,10,true,0);
     for(int second=1;second<=9;second++)
