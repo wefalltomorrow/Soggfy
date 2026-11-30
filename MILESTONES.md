@@ -1,5 +1,35 @@
 # Engineering milestones
 
+## November 30 run 309: exact-head CI and independent package verification
+
+PR-head commit `ccfc7c2f3abb0d894ad70b429665eec5e0dc92f6`, parented by
+`717fa045c461b79ea5f595af05e39204e6bd86b6`, passed all four jobs in
+[CI run 309](https://github.com/wefalltomorrow/Soggfy/actions/runs/46375967795):
+native regression tests, both seeded 20,000-iteration ASan/UBSan campaigns, and
+Windows regression/build/package checks.
+
+Independent verification passed for Actions artifact 15357201434 (3,354,969
+bytes; SHA-256
+`b34f9fc73d89ced59282d904555eda792642abedc24e353726ed0fb1379742b2`), which
+contains the 3,357,384-byte RC88 package (SHA-256
+`9193914ea438a146b95bdea5c7e6fc2bb027ae4c83e1ec0899d3147725189e94`). Checks
+covered outer and inner ZIP integrity, safe paths, all seven manifest hashes,
+required files, validation-helper binding, AMD64 PE32+ metadata/imports, exact
+source head and parent, all 27 packaged source/text comparisons, and the
+embedded Classic M3U fix. All three release binaries match run 308 byte-for-byte.
+The parent-to-head changes are documentation-only. The verifier, evidence
+report, workflow artifact and extracted RC88 package are retained in
+`outputs/verify_run309_independent.py`,
+`outputs/Soggfy-run309-package-evidence.json`,
+`outputs/Soggfy-Windows-x64-run309.zip`, and
+`outputs/Soggfy-v3.0.0-rc.88-Windows-x64-run309.zip`.
+
+This confirms CI and package provenance for the PR head; it does not add newer
+Spotify client support or establish live capture identity/lifecycle behavior.
+The unresolved run-307 versus run-308 binary difference remains documented
+above. PR #64 remains open and unmerged; live installation, merge and official
+release remain separately gated.
+
 ## November 30 run 308: exact-head CI and independent package verification
 
 PR-head commit `717fa045c461b79ea5f595af05e39204e6bd86b6`, parented by
