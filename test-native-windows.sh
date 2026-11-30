@@ -67,11 +67,13 @@ CC="$CC" CXX="$CXX" python3 tools/build_flac_validation_test.py build/windows-te
 CXX="$CXX" bash tools/build_validation_process_test.sh build/windows-tests/validation-process "$floggfy_test_root/vorbis-validation" build/windows-tests/flac-validation
 "$CXX" "${common[@]}" -municode -I build/windows-tests/validation-process -I native/vendor/libogg/include tests/windows_metadata_preparation_test.cpp native/validation_worker_trust.cpp native/validation_worker_build.cpp -lbcrypt native/metadata_refresh_preparation.cpp native/metadata_refresh_transaction.cpp native/validation_process.cpp native/rich_metadata.cpp native/flac_history_core.cpp native/compressed_buffer.cpp native/ogg_tags.cpp native/ogg_history_core.cpp build/windows-tests/metadata-ogg.o -o "$floggfy_test_root/metadata-preparation-test.exe"
 python3 tests/metadata_refresh_decode_test.py "$floggfy_test_root/metadata-refresh-container-test.exe" ffmpeg "$floggfy_test_root/vorbis-validation/vorbis-validation-test.exe" build/windows-tests/flac-validation/flac-validation-test.exe build/windows-tests/validation-process/validation-process-test.exe build/windows-tests/validation-process/validation-worker.exe "$floggfy_test_root/metadata-preparation-test.exe"
+metadata_identity_dir="$floggfy_test_root/metadata-identity"
+mkdir -p "$metadata_identity_dir"
 "$CXX" "${common[@]}" tests/windows_metadata_identity_test.cpp -I native/vendor/libogg/include \
  native/rich_metadata.cpp native/cached_metadata.cpp native/cached_metadata_windows.cpp native/history_settings.cpp native/async_log.cpp \
  native/classic_ui_backend.cpp native/classic_status_backend.cpp native/classic_path_match.cpp native/library_layout.cpp native/existing_quality.cpp native/file_publication.cpp \
  native/media_session.cpp native/playback_quality_windows.cpp native/playback_quality.cpp native/flac_history_core.cpp native/compressed_buffer.cpp native/ogg_tags.cpp native/ogg_history_core.cpp build/windows-tests/metadata-ogg.o build/windows-tests/minhook-*.o -lole32 -luuid -lshell32 \
- "$fp_runtime" -lruntimeobject -lwinhttp -o "$floggfy_test_root/windows-metadata-identity-test.exe"
+ "$fp_runtime" -lruntimeobject -lwinhttp -o "$metadata_identity_dir/windows-metadata-identity-test.exe"
 "$floggfy_test_root/windows-history-test.exe"
 "$CXX" "${common[@]}" tests/windows_settings_flush_test.cpp native/async_log.cpp  -lole32 -luuid -lshell32 -o "$floggfy_test_root/windows-settings-flush-test.exe"
 "$floggfy_test_root/windows-settings-flush-test.exe"
@@ -79,7 +81,7 @@ python3 tests/metadata_refresh_decode_test.py "$floggfy_test_root/metadata-refre
 "$CXX" -std=c++17 -O2 -UNDEBUG -Wall -Wextra -Werror -pthread -static tests/stream_dump_queue_test.cpp -o "$floggfy_test_root/stream-dump-queue-test.exe"
 "$floggfy_test_root/stream-dump-queue-test.exe"
 python3 tests/stream_dump_replay_test.py
-"$floggfy_test_root/windows-metadata-identity-test.exe"
+"$metadata_identity_dir/windows-metadata-identity-test.exe"
 
 "$CXX" "${common[@]}" tests/cached_metadata_test.cpp native/cached_metadata.cpp native/rich_metadata.cpp -o "$floggfy_test_root/cached-metadata-test.exe"
 "$floggfy_test_root/cached-metadata-test.exe" "$(windows_path "$floggfy_test_root/cache-fixtures")"
