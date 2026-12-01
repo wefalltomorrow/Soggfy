@@ -13,6 +13,19 @@ support has a separate decoder ABI gate.
 | 1.3.11.2657 | Unsupported; do not claim compatibility | Disabled; fails closed | Exact x64 client DLL audited November 30, 2026 (44,248,448 bytes; SHA-256 `d9ac71e4f5e411c26158c429fdce09b4b3027ee0b685c74f4d95efaba7531810`). All six Soggfy capture signatures had zero executable-section matches; playback-speed discovery and pinned decoder fingerprints failed. No Soggfy runtime trace. |
 | 1.3.12.2778 | Unsupported; do not claim compatibility | Disabled; fails closed | Exact x64 client DLL audited November 30, 2026 (46,671,232 bytes; SHA-256 `ac10967ba9a920243a1bec9db4f443283c41338c2df27f43c94dcdf1f78db3bd`). All six Soggfy capture signatures had zero executable-section matches; playback-speed discovery and pinned decoder fingerprints failed. No Soggfy runtime trace. |
 
+### December 1 production capture scanner check
+
+The production C++ DiscoverHookTargets function was run against the exact
+installed Spotify.dll identified above and returned Found for all six capture
+targets: OggPageSeek=0xebef18, FormatSniff=0xe9c550, FlacInit=0xe95f2c,
+FlacRead=0xe9663c, FlacFrame=0xe969f4, and FlacError=0xe959d0. This supplements
+the independent static audit with direct execution of the production discovery
+code. It verifies pattern selection and layout gates for this exact binary; it
+does not establish callback ABI semantics, playback ownership, transition
+isolation, or synchronized teardown. The latest supplied diagnostics show
+paused playback and no new decoder calls, so live runtime acceptance remains
+open. See MILESTONES.md for the complete test method and remaining evidence.
+
 ### Local installer identity correction — November 30, 2026
 
 The preserved directory outputs/spotify-1.3.12.2778-readonly/ contains two
