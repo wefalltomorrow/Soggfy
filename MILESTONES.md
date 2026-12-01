@@ -1,5 +1,13 @@
 # Engineering milestones
 
+## December 1 run 330 and independent package verification
+
+Documentation-only PR-head commit 2ee8002e31d3196cbbab7cdc09b09ee72c0f43fd (parent b9663201df4318ef17807c887178b33e5efd5a26) passed all four jobs in [GitHub Actions run 330](https://github.com/wefalltomorrow/Soggfy/actions/runs/46569986863): native regressions, both seeded 20,000-iteration ASan/UBSan campaigns, and Windows regression/build/package checks.
+
+Independent verification passed for Actions artifact 15450158150 (3,366,363 bytes; SHA-256 c27b9a4da08248daf39a3a81b58281d7c58601ccc74ce7b6fa76e5fe8dac8453) and its 35-member RC88 package (3,368,918 bytes; SHA-256 c10bd6bc6bad3aa1adcb86436cd6c5b15112ce8a3a483c6e907c5fe9f5fbb70c). Checks covered outer/inner ZIP integrity, safe unique paths, all seven manifest hashes, validation-worker binding, AMD64 PE32+ metadata/imports, and exact-head README/MILESTONES content. Compared with run 329, only README.md and MILESTONES.md changed; release binaries are byte-identical. The verifier, evidence report, and artifact are retained in outputs/verify_run330_independent.py, outputs/Soggfy-run330-package-evidence.json, and outputs/Soggfy-PR64-run330-artifact.zip.
+
+This documentation-only pass verifies exact-head build/package provenance, not live Spotify acceptance. Runtime evidence for playback ownership, complete capture attribution across track/ad/DJ/interstitial transitions, callback drain and synchronized shutdown, exact-instance skip, stalled-playback recovery, and Classic Generate M3U save-dialog acceptance remains outstanding. PR #64 remains open and unmerged; live installation/restart, merge, and official release remain separate gates.
+
 ## December 1 run 329 and independent package verification
 
 PR-head commit b9663201df4318ef17807c887178b33e5efd5a26 (parent aea3203a80b4e4972997197aa1963d10fc7577ec) passed all four jobs in [GitHub Actions run 329](https://github.com/wefalltomorrow/Soggfy/actions/runs/46561405558): native regressions, both seeded 20,000-iteration ASan/UBSan campaigns, and Windows media-observer, maintenance, publication/settings/metadata, build, and packaging checks.
