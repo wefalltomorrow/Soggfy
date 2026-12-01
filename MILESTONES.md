@@ -1,5 +1,13 @@
 # Engineering milestones
 
+## December 1 run 329 and independent package verification
+
+PR-head commit b9663201df4318ef17807c887178b33e5efd5a26 (parent aea3203a80b4e4972997197aa1963d10fc7577ec) passed all four jobs in [GitHub Actions run 329](https://github.com/wefalltomorrow/Soggfy/actions/runs/46561405558): native regressions, both seeded 20,000-iteration ASan/UBSan campaigns, and Windows media-observer, maintenance, publication/settings/metadata, build, and packaging checks.
+
+Independent verification passed for Actions artifact 15445524792 (3,366,119 bytes; SHA-256 94deff137a7c987c735966dbe5f6e99c27546d5f5c1b37c8d0ace84811a2bf1f) and its 35-member RC88 package (3,368,693 bytes; SHA-256 9bf46c03435840dd234eb52c8aff227342b04b439b5c621206ddd2ba5bb80e9e). Checks covered outer/inner ZIP integrity, safe unique paths, all seven manifest hashes, validation-worker binding, AMD64 PE32+ metadata/imports, and exact-head README/MILESTONES content. Compared with run 328, only README.md and MILESTONES.md changed; release binaries are byte-identical. The verifier, evidence report, and artifact are retained in outputs/verify_run329_independent.py, outputs/Soggfy-run329-package-evidence.json, and outputs/Soggfy-PR64-run329-artifact.zip.
+
+This documentation-only CI pass verifies exact-head build/package provenance, not live Spotify acceptance. The production scanner finding for the pinned Spotify 1.3.1.234 client is recorded below. Provider/playback ownership, active capture attribution across track/ad/DJ/interstitial transitions, callback drain and synchronized shutdown, exact-instance skip, stalled-playback recovery, and Classic Generate M3U save-dialog acceptance still require runtime evidence. PR #64 remains open and unmerged; live installation/restart, merge, and official release remain separate gates.
+
 ## December 1 run 328 and independent package verification
 
 PR-head commit aea3203a80b4e4972997197aa1963d10fc7577ec (parent 184e51feb596d98027158bd66380f5e70df0e7e0) passed all four jobs in [GitHub Actions run 328](https://github.com/wefalltomorrow/Soggfy/actions/runs/46558613771): native regressions, both seeded 20,000-iteration ASan/UBSan campaigns, and Windows media-observer, maintenance, publication/settings/metadata, build, and packaging checks.
