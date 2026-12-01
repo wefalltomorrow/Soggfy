@@ -1,5 +1,13 @@
 # Engineering milestones
 
+## December 1 run 331 and independent package verification
+
+Documentation-only PR-head commit ce6f5a548c84ed1ee195c59b015d856dd3a29405 (parent 2ee8002e31d3196cbbab7cdc09b09ee72c0f43fd) passed all four jobs in [GitHub Actions run 331](https://github.com/wefalltomorrow/Soggfy/actions/runs/46576430166): native regressions, both seeded 20,000-iteration ASan/UBSan campaigns, and Windows regression/build/package checks.
+
+Independent verification passed for Actions artifact 15452673787 (3,366,623 bytes; SHA-256 ec5035f6b3e7de424934e740392648ee91c4e54a61c4976c40f693c65cf1486d) and its 35-member RC88 package (3,369,178 bytes; SHA-256 5010ff0f7e7f5af549187287a1d33ddc7bf4eede8de4b9ada211cd01415a04b7). Checks covered outer/inner ZIP integrity, safe unique paths, all seven manifest hashes, validation-worker binding, AMD64 PE32+ metadata/imports, and exact-head README/MILESTONES content. Compared with run 330, only README.md and MILESTONES.md changed; release binaries are byte-identical. The verifier, evidence report, and artifact are retained in outputs/verify_run331_independent.py, outputs/Soggfy-run331-package-evidence.json, and outputs/Soggfy-PR64-run331-artifact.zip.
+
+This documentation-only pass verifies exact-head build/package provenance, not live Spotify acceptance. Runtime evidence for playback ownership, complete capture attribution across track/ad/DJ/interstitial transitions, callback drain and synchronized shutdown, exact-instance skip, stalled-playback recovery, and Classic Generate M3U save-dialog acceptance remains outstanding. PR #64 remains open and unmerged; live installation/restart, merge, and official release remain separate gates.
+
 ## December 1 run 330 and independent package verification
 
 Documentation-only PR-head commit 2ee8002e31d3196cbbab7cdc09b09ee72c0f43fd (parent b9663201df4318ef17807c887178b33e5efd5a26) passed all four jobs in [GitHub Actions run 330](https://github.com/wefalltomorrow/Soggfy/actions/runs/46569986863): native regressions, both seeded 20,000-iteration ASan/UBSan campaigns, and Windows regression/build/package checks.
