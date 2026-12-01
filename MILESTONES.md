@@ -1,5 +1,15 @@
 # Engineering milestones
 
+## December 1 verification bundle 323 / GitHub Actions workflow run 324
+
+PR #64 head b64194fb1717b45e124a91c0064b3f80c8e60f97 (parent e449a2b34b67266041e57723768b7e86fb20b1bd) passed all four jobs in [GitHub Actions workflow run 324](https://github.com/wefalltomorrow/Soggfy/actions/runs/46484626896): native regressions, two seeded 20,000-iteration ASan/UBSan campaigns, and Windows regression/build/package checks. The independent evidence bundle is labeled 323; this distinction avoids confusing its sequence with GitHub's workflow run number.
+
+Independent verification passed for artifact 15410087697 (3,363,897 bytes; SHA-256 61fdc7d526d87ea8e42e4b7f9650e289ee23fad618bc86d3cc3e8679f0bbeb69) and its 35-member RC88 package (3,366,525 bytes; SHA-256 e4036c9e089a3374b03604911ebd685cd27c372107702976104d2a660985b177). ZIP integrity and safe unique paths, all seven manifest hashes, validation-worker binding, AMD64 PE32+ metadata/imports, exact-head documentation, and byte-identical release binaries versus bundle 322 passed. Evidence is retained in outputs/verify_run323_independent.py and outputs/Soggfy-run323-package-evidence.json; the artifact is outputs/Soggfy-PR64-run323-artifact.zip.
+
+The installed version.dll is 2,394,964 bytes and has the same SHA-256 as the candidate package: 9c665ad05b17961158779e78ce4475b5a6f2fae4bd45f02801821274c0176214. Soggfy.log through November 30 23:29:58 UTC records 103 listen completions, 97 completed publications, 180 Ogg BOS events, 149 EOS events, and 14 invalid Ogg sequence refusals. The latest Soggfy-diagnostics.log spans December 1 00:22:20-00:24:51 UTC and contains 288 media samples, all paused with exact identity and eligibility; all 74 decoder probes show no new calls and zero in-flight callbacks. A complete 2,353-file disk index was queried against 13 upcoming tracks and found zero matches. These observations do not prove active decoder progress, playback ownership, callback shutdown while active, track/ad/DJ/interstitial isolation, exact-instance skip, stalled-playback recovery, or the Classic Generate M3U menu/save-dialog flow.
+
+This closes exact-head CI and package-provenance checks for the candidate, not retail acceptance. Spotify 1.3.10 remains unsupported because the exact-DLL static audit does not establish production-scanner or runtime compatibility; 1.3.11 and 1.3.12 remain unsupported. Native podcast MP3 publication and saved-recording metadata refresh remain disabled pending ownership, provenance, completeness, preservation, and lifecycle evidence. PR #64 remains open and unmerged; live runtime acceptance and official release remain separate gates.
+
 ## December 1 run 322: deterministic Windows expiry regression fix
 
 PR-head commit `e449a2b34b67266041e57723768b7e86fb20b1bd` (parent
