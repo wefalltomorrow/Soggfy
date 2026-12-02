@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('assert'),fs=require('fs'),vm=require('vm');
 
-function harness({route='/playlist/routerId',documentPath='/index.html',historyAvailable=true,initiallyIgnored=false,menuPresent=true}={}){
+function harness({route='/playlist/routerId',documentPath='/index.html',historyAvailable=true,initiallyIgnored=false,menuPresent=true,headerTitle=''}={}){
  let observer,contextMenuListener,clickListener,generated=0,generatedUri,closed=false,ignored=initiallyIgnored;
  const ignoredCalls=[],messages=[],sends=[];
  const inserted=[];
@@ -32,6 +32,7 @@ function harness({route='/playlist/routerId',documentPath='/index.html',historyA
    if(name==='contextmenu')contextMenuListener=listener;
    if(name==='click')clickListener=listener;
   },
+  querySelector(selector){return selector==='main h1'&&headerTitle?{textContent:headerTitle}:null;},
   querySelectorAll(){return menuPresent?[menu]:[];}
  };
  const window={};
@@ -116,5 +117,21 @@ assert.deepStrictEqual(clickedPlaylist.inserted.map(item=>item.span.textContent)
 clickedPlaylist.inserted[0].button.onclick({preventDefault(){},stopPropagation(){}});
 assert.strictEqual(clickedPlaylist.generatedUri(),'spotify:playlist:clickedId',
  'click-backed menu passes the playlist identity to the M3U exporter');
+
+const playlistHeader=harness({route:'',documentPath:'/index.html',headerTitle:'Tunes'});
+const headerButton={getAttribute:name=>name==='aria-label'?'More options for Tunes':null};
+const headerTarget={
+ closest:selector=>selector==='button,[role="button"]'?headerButton:null,
+ parentElement:null,
+ '__reactProps$test':{contextUri:'spotify:playlist:headerId',uri:'spotify:track:nowPlayingId'}
+};
+playlistHeader.clickListener({target:headerTarget});
+playlistHeader.runObserver();
+assert.deepStrictEqual(playlistHeader.inserted.map(item=>item.span.textContent),
+ ['Generate M3U','Ignore playlist'],
+ 'playlist-header action prefers its collection context over a nested now-playing track URI');
+playlistHeader.inserted[0].button.onclick({preventDefault(){},stopPropagation(){}});
+assert.strictEqual(playlistHeader.generatedUri(),'spotify:playlist:headerId',
+ 'playlist-header M3U action passes the collection URI, not the current track URI');
 
 console.log('PASS: router-backed Classic context actions, ignore/unignore and pathname fallback');

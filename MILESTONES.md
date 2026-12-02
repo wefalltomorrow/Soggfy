@@ -2874,3 +2874,14 @@ audit. Native podcast MP3 publication and saved-recording metadata refresh
 remain disabled pending ownership, provenance, completeness, preservation, and
 lifecycle evidence. PR #64 remains open and unmerged; live installation, merge,
 and official release remain separately gated.
+
+## Live playback identity and decoder smoke test — December 2, 2026
+
+With the authorized RC88 candidate loaded in Spotify, playback moved from “There Are Worse Games To Play/Deep In The Meadow/The Hunger Games Suite” (James Newton Howard) to “Fantastic Garden” (Bruno Coulais) after invoking Spotify’s Next control. Spotify’s current-track UI and fresh diagnostics agree on the new track. Diagnostics report exact_identity=1, progressing media position and Ogg page counters, enter_delta=87, exit_delta=87, inflight=0, and bad_output_delta=0 across repeated decoder probes. This is a positive playback/capture smoke test for the new track and track change. The logs do not establish which exact pages belonged to each side of the transition or prove absence of all boundary contamination; no clean-separation claim is made. Ad/DJ isolation, restart teardown/reload, exact-instance skip, and the Classic Generate M3U save dialog remain pending.
+
+## Spotify restart and post-relaunch decoder check — December 2, 2026
+
+Spotify was closed through its normal window control path and the process exited. The final pre-exit diagnostic probe had enter=176689, exit=176689, inflight=0, enter_delta=79, exit_delta=79, and bad_output_delta=0. After relaunching Spotify, the Soggfy UI again reported downloads enabled and restored the prior “Fantastic Garden” playback position. Resuming playback produced fresh post-relaunch diagnostics: media position advanced with exact_identity=1, and a decoder probe reported enter=539, exit=539, inflight=0, enter_delta=89, exit_delta=89, pcm_decoded_delta=182272, and bad_output_delta=0. This verifies native decoder activity resumed after restart. The currently restored track was ineligible for a new capture (eligible=0, active=0), so this does not verify a new file save. No explicit teardown event marker was emitted; synchronized destruction beyond the observed drained callbacks remains unproven.
+## Classic playlist header M3U regression — December 2, 2026
+
+A live check on the 2,185-track “Tunes” playlist showed that its header More options menu omitted Generate M3U and was treated as a track menu. The regression test reproduces the header button carrying both the playlist context URI and a nested now-playing track URI. The fix identifies the collection header by its accessible label and page heading, then uses the playlist/album URI from React context or the route; row-menu targeting remains unchanged. All 16 local JavaScript regression tests, injected-UI syntax checks, package-release regression, and git diff whitespace validation pass. Full Windows CI build and the live menu/save-dialog retest are pending.

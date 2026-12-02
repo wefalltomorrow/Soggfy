@@ -14,6 +14,9 @@ function routePathname(){
 const isSpotifyUri=value =>
   typeof value==='string' &&
   /^spotify:(track|episode|album|playlist|artist):[A-Za-z0-9]+$/.test(value);
+const isCollectionUri=value=>
+  typeof value==='string' &&
+  /^spotify:(playlist|album):[A-Za-z0-9]+$/.test(value);
 
 function selectionFromObject(root){
   const stack=[root],seen=new Set();let budget=500;
@@ -48,6 +51,29 @@ function selectionFromObject(root){
   return null;
 }
 
+function selectionFromTarget(target){
+  for(let node=target,depth=0;node&&depth<8;node=node.parentElement,depth++){
+    for(const key of Object.keys(node)){
+      if(!key.startsWith('__reactProps$')&&!key.startsWith('__reactFiber$'))continue;
+      const selection=selectionFromObject(node[key]);
+      if(selection)return selection;
+    }
+  }
+  return null;
+}
+
+function collectionFromRoute(){
+  const match=routePathname().match(/\/(playlist|album)\/([A-Za-z0-9]+)/);
+  return match?'spotify:'+match[1]+':'+match[2]:'';
+}
+
+function isCollectionHeaderButton(target){
+  const button=target?.closest?.('button,[role="button"]');
+  const label=button?.getAttribute?.('aria-label')||button?.getAttribute?.('title')||'';
+  const title=document.querySelector('main h1')?.textContent?.trim();
+  return !!title&&label.trim().toLowerCase()===('More options for '+title).toLowerCase();
+}
+
 function collectContextUris(target){
   const row=target?.closest?.(
     'div[data-testid="tracklist-row"],.main-trackList-trackListRow,div[role="row"]'
@@ -60,13 +86,15 @@ function collectContextUris(target){
     return;
   }
 
-  let selection=null;
-  for(let node=target,depth=0;node&&depth<8&&!selection;node=node.parentElement,depth++){
-    for(const key of Object.keys(node)){
-      if(!key.startsWith('__reactProps$')&&!key.startsWith('__reactFiber$'))continue;
-      selection=selectionFromObject(node[key]);
-      if(selection)break;
-    }
+  const selection=selectionFromTarget(target);
+
+  // A playlist/album header can inherit the currently playing track's React
+  // props. When its own More options button is clicked, retain the collection
+  // identity instead of treating that nested track as the menu target.
+  if(isCollectionHeaderButton(target)){
+    const collectionUri=[selection?.contextUri,...(selection?.trackUris||[])]
+      .find(isCollectionUri)||collectionFromRoute();
+    if(collectionUri){contextUris=[collectionUri];return;}
   }
 
   if(selection){
