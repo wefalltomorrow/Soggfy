@@ -36,4 +36,16 @@ private:
     std::atomic<unsigned> active_{0};
 };
 
+template <typename PauseFn>
+bool WaitForCallbacksToDrain(const CallbackCounter& callbacks,
+                             unsigned max_wait_intervals,
+                             PauseFn pause) {
+    for (unsigned interval = 0;
+         callbacks.Active() != 0 && interval < max_wait_intervals;
+         ++interval) {
+        pause();
+    }
+    return callbacks.Active() == 0;
+}
+
 } // namespace hooks

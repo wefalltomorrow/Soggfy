@@ -1326,8 +1326,8 @@ void StartAudioHistory(HMODULE spotify_module,HMODULE proxy) {
         auto disabled=[](MH_STATUS value){return value==MH_OK||value==MH_ERROR_DISABLED||value==MH_ERROR_NOT_CREATED;};
         auto removed=[](MH_STATUS value){return value==MH_OK||value==MH_ERROR_NOT_CREATED;};
         for(unsigned i=0;i<created_count;i++)result.ObserveDisable(disabled(MH_DisableHook(created_targets[i])));
-        for(unsigned waited=0;audio_callbacks.Active()&&waited<5000;++waited)Sleep(1);
-        result.ObserveQuiescence(audio_callbacks.Active()==0);
+        result.ObserveQuiescence(hooks::WaitForCallbacksToDrain(
+            audio_callbacks,5000,[]{Sleep(1);}));
         if(result.quiescent)for(unsigned i=0;i<created_count;i++)result.ObserveRemove(removed(MH_RemoveHook(created_targets[i])));
         if(!result.CanRelease()){close_threads();return false;}
         workers_running.store(false,std::memory_order_release);SetEvent(event);SetEvent(save_event);
