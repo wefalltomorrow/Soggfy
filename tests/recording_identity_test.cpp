@@ -10,7 +10,7 @@ static std::vector<unsigned char> id3_frame(const std::string& id,const std::vec
     frame.insert(frame.end(),{0,0});frame.insert(frame.end(),payload.begin(),payload.end());return frame;
 }
 static std::vector<unsigned char> id3(const std::vector<unsigned char>& frames,unsigned version=3) {
-    std::vector<unsigned char> tag{'I','D','3',static_cast<unsigned char>(version),0,0,0,0,0,0};
+    std::vector<unsigned char> tag{'I','D','3',static_cast<unsigned char>(version),0,0};
     const size_t size=frames.size();for(int shift=21;shift>=0;shift-=7)tag.push_back(static_cast<unsigned char>((size>>shift)&127));
     tag.insert(tag.end(),frames.begin(),frames.end());return tag;
 }
