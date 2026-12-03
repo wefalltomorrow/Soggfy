@@ -122,6 +122,30 @@ async function tick(t){time=t;await monitor.tick();}
     playbackId:'0'.repeat(32),is_playing:true,is_paused:false});
   assert.strictEqual(invalidInstance.playbackId,'','Null playback IDs are not trusted');
 
+  // Select exactly one transport API by availability. Spotify's primary
+  // skipToNext may complete successfully while returning undefined; that must
+  // not trigger the secondary Spicetify Next action as well.
+  let primarySkips=0,fallbackSkips=0,defaultTime=0;
+  sgf.player={skipToNext(){primarySkips++;}};
+  context.window.Spicetify={Player:{next(){fallbackSkips++;}}};
+  const defaultSkipMonitor=sgf.createPlaybackRecoveryMonitor({
+    now:()=>defaultTime,getState:state,allowed:()=>true,speed:()=>30,
+    reset:async()=>false,report:()=>{}
+  });
+  await defaultSkipMonitor.tick();defaultTime=18000;await defaultSkipMonitor.tick();
+  assert.strictEqual(primarySkips,1,'Available PlayerAPI skip is called once');
+  assert.strictEqual(fallbackSkips,0,'Undefined PlayerAPI return does not double-skip');
+
+  sgf.player={};
+  const fallbackMonitor=sgf.createPlaybackRecoveryMonitor({
+    now:()=>defaultTime,getState:state,allowed:()=>true,speed:()=>30,
+    reset:async()=>false,report:()=>{}
+  });
+  defaultTime+=18000;await fallbackMonitor.tick();defaultTime+=18000;
+  await fallbackMonitor.tick();
+  assert.strictEqual(primarySkips,1,'Unavailable PlayerAPI is not called');
+  assert.strictEqual(fallbackSkips,1,'Secondary Next is used only when PlayerAPI is absent');
+
   sgf.installPlaybackStallRecovery();
   assert(intervals.some(i=>i.ms===1500),'Watchdog installed only after player initialization');
   console.log('PASS: accelerated stalled-track retries, bounded skip, pause safety and normal transitions');

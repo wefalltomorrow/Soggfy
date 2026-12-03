@@ -3,6 +3,7 @@
 ## 3.0.0-rc.88
 
 - Fence Classic recovery retries and skip decisions to the playback identity that created them.
+- Select the stall-recovery Next API by availability so an undefined PlayerAPI return cannot issue a second skip; cover both dispatch paths.
 - Bind failed-write cleanup to the original open file handle so a replacement at the old path is preserved.
 - Accept GNU and LLVM x64 PE metadata in helper-import verification while retaining the strict system-runtime allowlist.
 - Review Floggfy v1.4.1 selectively; keep native MP3 capture and saved-file metadata refresh disabled pending pinned-client and lifecycle evidence.

@@ -56,7 +56,12 @@ sgf.createPlaybackRecoveryMonitor=(opts={})=>{
   const state=opts.getState||(()=>sgf.currentState?.());
   const read=opts.read||sgf.readRecoveryState;
   const reset=opts.reset||(canContinue=>sgf.resetCurrentTrack?.(false,canContinue));
-  const skip=opts.skip||(()=>sgf.player?.skipToNext?.()||window.Spicetify?.Player?.next?.());
+  const skip=opts.skip||(()=>{
+    const player=sgf.player;
+    if(typeof player?.skipToNext==='function')return player.skipToNext();
+    const fallback=window.Spicetify?.Player?.next;
+    if(typeof fallback==='function')return fallback.call(window.Spicetify.Player);
+  });
   const report=opts.report||((action,name,age,details='')=>{
     sgf.send('playback_recovery',action+' title='+name+' elapsed_ms='+Math.round(age)+
       (details?' '+details:''));
