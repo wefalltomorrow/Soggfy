@@ -4,6 +4,7 @@
 #include "spotify_identity.h"
 #include "vorbis_comments.h"
 #include <cstring>
+#include <string>
 #include <vector>
 #include <algorithm>
 namespace history {
@@ -12,6 +13,11 @@ struct RecordingIdentity { IdentityState state=IdentityState::Unknown; std::stri
 namespace identity_detail {
 inline bool Field(RecordingIdentity& out,std::string key,const std::string& value) {
     for(char& c:key)if(c>='a'&&c<='z')c=char(c-'a'+'A');
+    if(key=="COMMENT") {
+        if(!LooksLikeSpotifyOpenUrl(value))return true;
+        std::string uri;
+        return CanonicalSpotifyUrlToUri(value,uri)&&Field(out,"SPOTIFY_URI",uri);
+    }
     if(key!="SPOTIFY_URI")return true;
     if(!ValidSpotifyUri(value,"track")&&!ValidSpotifyUri(value,"episode"))return false;
     if(out.state==IdentityState::Tagged&&out.uri!=value)return false;
@@ -26,6 +32,54 @@ inline RecordingIdentity Comments(const unsigned char* b,size_t n,bool vorbis) {
         if(eq!=std::string::npos&&!Field(out,field.substr(0,eq),field.substr(eq+1)))return {};
     }
     return out;
+}
+inline bool Id3Utf16Ascii(const unsigned char* b,size_t begin,size_t end,bool little,std::string& out) {
+    if((end-begin)%2)return false;
+    for(size_t i=begin;i<end;i+=2) {
+        unsigned unit=little?unsigned(b[i])|(unsigned(b[i+1])<<8):(unsigned(b[i])<<8)|unsigned(b[i+1]);
+        if(unit>=0xd800&&unit<=0xdbff) {
+            if(i+3>=end)return false;
+            const unsigned next=little?unsigned(b[i+2])|(unsigned(b[i+3])<<8):(unsigned(b[i+2])<<8)|unsigned(b[i+3]);
+            if(next<0xdc00||next>0xdfff)return false;
+            out+='?';i+=2;
+        } else {
+            if((unit>=0xdc00&&unit<=0xdfff)||unit==0||unit==0xfffe)return false;
+            out+=unit<128?char(unit):'?';
+        }
+    }
+    return true;
+}
+inline bool Id3CommentText(const unsigned char* b,size_t n,std::string& text) {
+    if(!b||n<5||b[0]>3)return false;
+    for(size_t i=1;i<4;++i)if(!((b[i]>='A'&&b[i]<='Z')||(b[i]>='a'&&b[i]<='z')))return false;
+    const unsigned encoding=b[0];
+    if(encoding==0||encoding==3) {
+        size_t end=4;while(end<n&&b[end])++end;
+        if(end==n)return false;
+        for(size_t i=end+1;i<n;++i)if(!b[i])return false;
+        text.assign(reinterpret_cast<const char*>(b+end+1),n-end-1);
+        if(encoding==0)for(char& c:text)if(static_cast<unsigned char>(c)>=128)c='?';
+        return true;
+    }
+    bool little=false;size_t begin=4;
+    if(encoding==1) {
+        if(n-begin<2)return false;
+        if(b[begin]==0xff&&b[begin+1]==0xfe)little=true;
+        else if(b[begin]==0xfe&&b[begin+1]==0xff)little=false;
+        else return false;
+        begin+=2;
+    }
+    size_t end=begin;
+    while(end+1<n&&(b[end]||b[end+1]))end+=2;
+    if(end+1>=n)return false;
+    std::string description;
+    if(!Id3Utf16Ascii(b,begin,end,little,description))return false;
+    size_t content=end+2;
+    if(encoding==1&&n-content>=2) {
+        if((little&&b[content]==0xff&&b[content+1]==0xfe)||(!little&&b[content]==0xfe&&b[content+1]==0xff))content+=2;
+        else if((b[content]==0xff&&b[content+1]==0xfe)||(b[content]==0xfe&&b[content+1]==0xff))return false;
+    }
+    return Id3Utf16Ascii(b,content,n,little,text);
 }
 }
 // Parse only structural metadata, never search audio payload for an identity.
@@ -89,8 +143,16 @@ inline RecordingIdentity ParseRecordingIdentity(const unsigned char* b,size_t n)
             for(size_t i=0;i<4;++i)if(!((b[at+i]>='A'&&b[at+i]<='Z')||(b[at+i]>='0'&&b[at+i]<='9')))return {};
             size_t size=0;for(size_t i=4;i<8;++i){if(b[3]==4&&(b[at+i]&128))return {};size=(size<<(b[3]==4?7:8))|b[at+i];}
             if(b[at+8]||b[at+9]||size>end-at-10)return {};
-            bool text=!std::memcmp(b+at,"TXXX",4);at+=10;
-            if(text) {
+            bool text=!std::memcmp(b+at,"TXXX",4);
+            bool comment=!std::memcmp(b+at,"COMM",4);at+=10;
+            if(comment) {
+                std::string value;
+                if(!Id3CommentText(b+at,size,value))return {};
+                if(LooksLikeSpotifyOpenUrl(value)) {
+                    std::string uri;
+                    if(!CanonicalSpotifyUrlToUri(value,uri)||!Field(result,"SPOTIFY_URI",uri))return {};
+                }
+            } else if(text) {
                 if(size<2||b[at]>3)return {};
                 std::string decoded;
                 if(b[at]==0||b[at]==3)decoded.assign(reinterpret_cast<const char*>(b+at+1),size-1);
