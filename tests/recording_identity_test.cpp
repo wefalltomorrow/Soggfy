@@ -95,7 +95,7 @@ int main() {
     frame=id3_frame("COMM",comm(1,"Legacy",episodeUrl));bytes=id3(frame);
     assert(ParseRecordingIdentity(bytes.data(),bytes.size()).uri=="spotify:episode:"+std::string(22,'E'));
     frame=id3_frame("COMM",comm(2,"Comment",legacyUrl));bytes=id3(frame);
-    assert(ParseRecordingIdentity(bytes.data(),bytes.size()).uri==a);
+    assert(ParseRecordingIdentity(bytes.data(),bytes.size()).uri==legacyUri);
     frame=id3_frame("COMM",comm(0,"Comment","https://open.spotify.com/track/short"));bytes=id3(frame);
     assert(ParseRecordingIdentity(bytes.data(),bytes.size()).state==IdentityState::Unknown);
     frame=id3_frame("COMM",comm(0,"Comment",legacyUrl+"/extra"));bytes=id3(frame);
