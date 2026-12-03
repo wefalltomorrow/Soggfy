@@ -2,6 +2,7 @@
 
 ## 3.0.0-rc.88
 
+- Allow a short, bounded delay between a confirmed near-end pause and the next playback identity so a lagging client media clock does not discard a complete capture; test delayed and expired transitions.
 - Fence Classic recovery retries and skip decisions to the playback identity that created them.
 - Select the stall-recovery Next API by availability so an undefined PlayerAPI return cannot issue a second skip; cover both dispatch paths.
 - Bind failed-write cleanup to the original open file handle so a replacement at the old path is preserved.

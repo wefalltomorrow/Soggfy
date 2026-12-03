@@ -84,7 +84,7 @@ void Listen::Invalidate(ListenReject reason) {
     phase=ListenPhase::Tracking;reject=reason;
 }
 namespace {
-constexpr double identity_window=2.0,repeat_confirmation=1.0;
+constexpr double identity_window=2.0,repeat_confirmation=1.0,near_end_pause_confirmation=2.0;
 bool IdentityWindowOpen(const Listen& l,double time) {
     return time>=l.wrap_time && time-l.wrap_time<=identity_window;
 }
@@ -112,12 +112,11 @@ std::string CompleteListen(Listen& l,double time) {
     l.eligible=false;l.pending_start=false;l.near_end_pause_pending=false;return l.identity;
 }
 bool NaturalEnd(const Listen& l,double time) {
-    // A near-end pause is already considered strong evidence once its final
-    // position is confirmed. Allow half a second for the public media clock's
-    // terminal sample to lag the actual transition; if the next identity
-    // arrives before another paused sample, preserve that confirmation window.
+    // A near-end pause is already strong evidence once its final position is
+    // confirmed. Give the next identity two seconds to arrive after the pause.
     if(l.near_end_pause_pending)
-        return time>=l.near_end_pause_time && time-l.near_end_pause_time<=1.5 &&
+        return time>=l.near_end_pause_time &&
+            time-l.near_end_pause_time<=near_end_pause_confirmation &&
             l.last_position>=l.duration-0.5;
     const double elapsed=time-l.last_time;
     return l.eligible && l.playing && l.duration>0 && elapsed>=0 && elapsed<=3 &&
@@ -219,7 +218,8 @@ std::string Listen::Observe(const std::string& key,double pos,double length,
         else if(std::fabs(length-duration)>1)Invalidate(ListenReject::DurationChanged);
     }
     if(near_end_pause_pending &&
-       (is_playing || time<near_end_pause_time || time-near_end_pause_time>1.5))
+       (is_playing || time<near_end_pause_time ||
+        time-near_end_pause_time>near_end_pause_confirmation))
         near_end_pause_pending=false;
     if(eligible && !is_playing && near_end_pause_pending && pos>=duration-0.3)
         done=CompleteListen(*this,finish_time());

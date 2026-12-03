@@ -120,6 +120,17 @@ int main() {
           "late paused endpoint remains pending until the next track identity");
     check(delayed_paused_endpoint.Observe("two",0.684,205.212,true,200.159,1,true)=="one",
           "confirmed paused endpoint completes on the following track transition");
+    Listen delayed_identity_after_near_end_pause;
+    delayed_identity_after_near_end_pause.Observe("one",0,10,true,0);
+    for(int second=1;second<=9;second++)
+        delayed_identity_after_near_end_pause.Observe("one",second,10,true,second);
+    delayed_identity_after_near_end_pause.Observe("one",9.7,10,true,9.7);
+    check(delayed_identity_after_near_end_pause.Observe("one",9.087,10,false,10.231).empty() &&
+          delayed_identity_after_near_end_pause.near_end_pause_pending &&
+          delayed_identity_after_near_end_pause.Observe("one",9.613,10,false,10.762).empty(),
+          "near-end pause remains unconfirmed while the final media sample trails");
+    check(delayed_identity_after_near_end_pause.Observe("two",0.6,10,true,11.85,1,true)=="one",
+          "track identity arriving 1.6 seconds after a confirmed near-end pause completes it");
     Listen early_near_end_pause;
     early_near_end_pause.Observe("one",0,10,true,0);
     for(int second=1;second<=9;second++)
@@ -133,7 +144,7 @@ int main() {
     for(int second=1;second<=9;second++)
         expired_near_end_pause.Observe("one",second,10,true,second);
     expired_near_end_pause.Observe("one",9.7,10,false,9.7);
-    check(expired_near_end_pause.Observe("two",0,10,true,11.3).empty(),
+    check(expired_near_end_pause.Observe("two",0,10,true,11.8).empty(),
           "stale near-end pause cannot complete after its confirmation window");
     Listen unconfirmed_terminal_position;
     unconfirmed_terminal_position.Observe("one",0,206.36,true,0);
