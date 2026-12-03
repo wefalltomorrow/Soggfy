@@ -53,11 +53,16 @@ std::wstring ResolveRecordingPath(const std::wstring& root,const std::wstring& c
             else foreign=true;
         }
         // 0 vacant, 1 exact, 2 legacy/uncertain, 3 foreign, 4 conflicting family.
-        return foreign?(matching||legacy?4:3):matching?1:legacy?2:0;
+        if(foreign)return matching||legacy?4:3;
+        if(matching&&legacy)return 4;
+        if(matching)return 1;
+        return legacy?2:0;
     };
     const int ordinary=inspect(canonical);
-    if(ordinary==4)return {};
-    if(ordinary!=3)return canonical;
+    // A legacy-only family remains at its canonical path for compatibility.
+    // Mixed identities (including a matching native file beside an unverified
+    // converted file) must use a duplicate path so unknown data is preserved.
+    if(ordinary==0||ordinary==1||ordinary==2)return canonical;
     const auto candidates=DuplicatePaths(root,canonical,uri);
     std::wstring vacant;
     for(const auto& path:candidates) {

@@ -95,6 +95,14 @@ int main() {
     for(const auto& duplicate:duplicates)DeleteFileW(duplicate.c_str());
     check(PublishBytes(target,qhigh,better.data(),better.size())==FilePublication::Upgraded&&read(target)==better,"same identity upgrades under destination lock");
     DeleteFileW(target.c_str());
+    const auto converted=target.substr(0,target.find_last_of(L'.'))+L".mp3";
+    check(PublishBytes(target,qhigh,foreign.data(),foreign.size())==FilePublication::Saved,"matching native fixture saved");
+    check(CopyFileW((dir+L"\\unknown.ogg").c_str(),converted.c_str(),FALSE)!=0,"unknown converted output fixture copied");
+    const auto unknown_converted=read(converted);
+    check(ResolveRecordingPath(dir,target,b,L"mp3")==duplicates[0],
+          "matching native plus unknown converted output routes to duplicate path");
+    check(read(converted)==unknown_converted,"unknown converted output stays untouched during routing");
+    DeleteFileW(target.c_str()); DeleteFileW(converted.c_str());
     check(PublishBytes(target,qlow,lo.data(),lo.size())==FilePublication::Saved,"first completed file published");
     check(ResolveRecordingPath(dir,target,b,L"mp3")==target,"legacy header-only file stays canonical");
     check(PublishBytes(target,qhigh,better.data(),better.size())==FilePublication::Failed&&read(target)==lo,"unreadable identity cannot authorize tagged upgrade");

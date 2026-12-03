@@ -1,4 +1,5 @@
 #pragma once
+#include <cstddef>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -11,7 +12,7 @@ struct Catalog {
     unsigned track=0,disc=0,total_discs=0,release_year=0,episode_year=0;
 };
 std::wstring EscapePathValue(const std::wstring& value,const std::wstring& replacement_mode=L"unicode",
-                             const wchar_t* fallback=L"_");
+                             const wchar_t* fallback=L"_",std::size_t max_length=120);
 std::wstring RelativePath(const Catalog& item,const std::wstring& extension);
 std::wstring RelativePathTemplate(const Catalog& item,const std::wstring& extension,
                                   const std::wstring& pattern,bool normalize_artist_separators=true,

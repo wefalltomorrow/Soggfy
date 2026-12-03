@@ -37,6 +37,10 @@ int main() {
     t.all_artists=L"AC/DC / Guest";
     auto artists=RelativePathTemplate(t,L".ogg",L"{all_artist_names} - {track_name}.{ext}",true);
     check(artists==L"AC／DC, Guest - Track／Name.ogg","artist separator normalization preserves AC/DC");
+    Catalog long_names; long_names.all_artists=std::wstring(140,L'A'); long_names.title=std::wstring(140,L'T');
+    const auto long_filename=RelativePathTemplate(long_names,L".ogg",L"{all_artist_names} - {track_name}.{ext}");
+    check(long_filename==std::wstring(120,L'A')+L" - "+std::wstring(120,L'T')+L".ogg",
+          "long artist lists preserve the complete track title and extension");
     check(RelativePathTemplate(t,L".ogg",L"..\\{track_name}",true).empty(),"template traversal rejected");
     Catalog issue150; issue150.artist=L"AC/DC"; issue150.album_artist=L"AC/DC"; issue150.album=L"Back in Black";
     issue150.title=L"Hells Bells"; issue150.track=1;

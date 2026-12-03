@@ -24,7 +24,7 @@ static std::wstring Safe(std::wstring s,const wchar_t* fallback) {
     return s;
 }
 std::wstring EscapePathValue(const std::wstring& value,const std::wstring& replacement_mode,
-                             const wchar_t* fallback) {
+                             const wchar_t* fallback,std::size_t max_length) {
     std::wstring s=value;
     auto replacement=[&](wchar_t c)->std::wstring {
         if(replacement_mode==L"-")return L"-";
@@ -52,7 +52,7 @@ std::wstring EscapePathValue(const std::wstring& value,const std::wstring& repla
     for(size_t i=out.size();i && out[i-1]==L' ';--i)out[i-1]=L'\u2002';
     for(size_t i=out.size();i && out[i-1]==L'.';--i)out[i-1]=L'\uFF0E';
     if(out.empty())out=fallback;
-    if(out.size()>120)out.resize(120);
+    if(out.size()>max_length)out.resize(max_length);
     if(ReservedName(out))out+=L'\u2002';
     return out;
 }
@@ -88,7 +88,10 @@ static std::wstring RenderSegment(std::wstring part,const Catalog& c,const std::
     ReplaceAll(part,L"{release_date}",EscapePathValue(c.release_date,invalid_char_replacement,L""));
     ReplaceAll(part,L"{multi_disc_paren}",c.total_discs>1&&c.disc?L" (CD "+Number(c.disc)+L")":L"");
     ReplaceAll(part,L"{ext}",EscapePathValue(ext,invalid_char_replacement,L"bin"));
-    return EscapePathValue(part,invalid_char_replacement,L"_");
+    // Individual metadata fields are capped at 120 characters above. Keep room
+    // for a long artist list, the title, separators, and extension in the final
+    // Windows filename component (which must stay below 255 UTF-16 code units).
+    return EscapePathValue(part,invalid_char_replacement,L"_",250);
 }
 static bool EndsWithInsensitive(const std::wstring& value,const std::wstring& suffix) {
     if(suffix.size()>value.size())return false;
