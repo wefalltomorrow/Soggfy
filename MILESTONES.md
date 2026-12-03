@@ -1,5 +1,13 @@
 # Engineering milestones
 
+## December 3 run 344 exact-head package verification
+
+PR #64 commit `bf38b0eb68c89d6060722ae5ebe9ac489c188f00` (parent `9a082f9e5dcbcab1482b3bcb1269161df1d450c2`) passed all four jobs in [GitHub Actions run 344](https://github.com/wefalltomorrow/Soggfy/actions/runs/47056654188): native regressions, both seeded 20,000-iteration ASan/UBSan campaigns, and Windows regression/build/package checks.
+
+Independent verification passed for Actions artifact 15695619525 (3,375,881 bytes; SHA-256 `b1387e8399e25ad6a6ee95b997c88d7beed9a1318df7404744c47f206060627d`) and its 35-member RC88 package (3,378,127 bytes; SHA-256 `a149fa7e261b738f125a6dceaad2c7814b07fe5caa9cced2ad08b8950b5b849b`). The verifier checked outer and inner ZIP integrity, safe unique paths, all seven manifest hashes, validation-worker binding, AMD64 PE32+ metadata/imports, all 27 packaged source/text files against the exact head, the embedded Classic M3U fix, and exact head/parent/change scope. Compared with run 343, only README.md and MILESTONES.md changed inside the package; release binaries are byte-identical. The repeatable verifier and report are `outputs/verify_run344_independent.py` and `outputs/Soggfy-run344-package-evidence.json`; the downloaded Actions artifact is `outputs/Soggfy-Windows-x64-run344-artifact.zip`.
+
+Run 344 adds no new live-acceptance evidence. The previously accepted Classic Generate M3U export (25 valid entries), exact-recording downloaded-track skip (one identity), and decoder smoke checks across a track change and Spotify restart remain the accepted scope. Playback ownership and capture attribution through track/ad/DJ/interstitial transitions, callback drain with synchronized shutdown, and stalled-playback recovery remain open. PR #64 remains open and unmerged; merge and official release remain separate gates.
+
 ## December 3 run 343 exact-head package verification
 
 PR #64 commit 9a082f9e5dcbcab1482b3bcb1269161df1d450c2 (parent 634622645818802acedbd855ebcd66a2152e93ee) passed all four jobs in [GitHub Actions run 343](https://github.com/wefalltomorrow/Soggfy/actions/runs/47052169373): native tests, both seeded 20,000-iteration ASan/UBSan campaigns, and Windows regression/build/package checks.
