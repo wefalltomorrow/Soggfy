@@ -1,5 +1,12 @@
 # Engineering milestones
 
+## December 3 run 345 exact-head package verification
+
+PR #64 commit 155f0be2eee4cad944bbb7a20c4e310b77e6e718 (parent bf38b0eb68c89d6060722ae5ebe9ac489c188f00) passed all four jobs in [GitHub Actions run 345](https://github.com/wefalltomorrow/Soggfy/actions/runs/47059847977): native regressions, both seeded 20,000-iteration ASan/UBSan campaigns, and Windows regression/build/package checks.
+
+Independent verification passed for Actions artifact 15698570297 (3,376,184 bytes; SHA-256 5b8ce0f01f2f7ac90907a6f5942dc5463f38693007c831f06af67d0417679a3d) and its 35-member RC88 package (3,378,433 bytes; SHA-256 09164c2d7cda7a3e10c701790c990aef52a30aeac6e8ac4749dbe4d5640c4abb). Checks covered outer and inner ZIP integrity, safe unique paths, all seven manifest hashes, validation-worker binding, AMD64 PE32+ metadata/imports, the embedded Classic M3U fix, all 27 packaged source/text files matching the exact PR head, and exact-head parent/change scope. The expected four changed paths are MILESTONES.md, README.md, outputs/Soggfy-run344-package-evidence.json, and outputs/verify_run344_independent.py. Compared with run 344, only README.md and MILESTONES.md differ inside the package; release binaries are byte-identical. The independent verifier and machine-readable report are outputs/verify_run345_independent.py and outputs/Soggfy-run345-package-evidence.json.
+
+Run 345 adds no new live-acceptance evidence. Previously accepted checks remain the 25-entry Classic M3U export with all entries resolving to local audio, exact-recording downloaded-track skip for one track identity, and decoder smoke checks after a track change and Spotify restart. The December 3 logs show metadata callback/library-index activity but no new playback, decoder probe, capture publication, or callback-drain evidence. Playback ownership and capture attribution through track/ad/DJ/interstitial transitions, callback drain with synchronized shutdown, and stalled-playback recovery remain open. PR #64 remains open and unmerged; merge and official release remain separate gates.
 ## December 3 run 344 exact-head package verification
 
 PR #64 commit `bf38b0eb68c89d6060722ae5ebe9ac489c188f00` (parent `9a082f9e5dcbcab1482b3bcb1269161df1d450c2`) passed all four jobs in [GitHub Actions run 344](https://github.com/wefalltomorrow/Soggfy/actions/runs/47056654188): native regressions, both seeded 20,000-iteration ASan/UBSan campaigns, and Windows regression/build/package checks.
