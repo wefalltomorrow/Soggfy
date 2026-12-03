@@ -1,5 +1,14 @@
 # Engineering milestones
 
+## December 3 run 343 exact-head package verification
+
+PR #64 commit 9a082f9e5dcbcab1482b3bcb1269161df1d450c2 (parent 634622645818802acedbd855ebcd66a2152e93ee) passed all four jobs in [GitHub Actions run 343](https://github.com/wefalltomorrow/Soggfy/actions/runs/47052169373): native tests, both seeded 20,000-iteration ASan/UBSan campaigns, and Windows regression/build/package checks.
+
+Independent verification passed for Actions artifact 15694022111 (3,375,368 bytes; SHA-256 026eb16e36b25b778290b18c7ad339c8b161a9d30d95f4858efcd0cf0fd40a64) and its 35-member RC88 package (3,377,605 bytes; SHA-256 bbc74ff34f651d2d7ff4cacaa5653ad89909fc094338efdff9e910ab95e9ba2c). Checks covered outer and inner ZIP integrity, safe unique paths, all seven manifest hashes, validation-worker binding, AMD64 PE32+ metadata/imports, exact-head matching for all 27 packaged source/text files, the embedded Classic M3U fix, and exact head/parent/change scope. Compared with run 341, only README.md and MILESTONES.md differ inside the package; release binaries are byte-identical. The repeatable verifier, JSON report, downloaded artifact, and packaged ZIP are retained in outputs/verify_run343_independent.py, outputs/Soggfy-run343-package-evidence.json, outputs/Soggfy-Windows-x64-run343-artifact.zip, and outputs/Soggfy-v3.0.0-rc.88-Windows-x64-run343.zip.
+
+The December 3 desktop retry observed Spotify Windows x64 1.3.1.234 paused at 0:02 of “There Are Worse Games To Play/Deep In The Meadow/The Hunger Games Suite”; the Soggfy Downloads control was disabled. The accessibility tree was readable, but the Play click and a safe focus-navigation attempt both failed with GetCursorPos failed: Access is denied. A fresh read confirmed playback remained paused. No new capture or playback-ownership acceptance is claimed. Soggfy.log still ends at 2026-12-03T04:33:47Z with downloads disabled; subsequent diagnostics activity is metadata-callback/library-index only, without new decoder, capture, publication, or callback-drain evidence. Playback ownership and attribution across track/ad/DJ/interstitial transitions, synchronized callback drain and shutdown, and stalled-playback recovery remain open. PR #64 remains open and unmerged; merge and official release remain separate gates.
+
+
 ## December 3 run 341 exact-head package verification
 
 PR #64 commit 2ad726d964e4c4b400c0b863c12cbc10ecd1eca2 (parent 48daf47269e74822bee69b7b05b7cdb25ee25efd) passed all four jobs in [GitHub Actions run 341](https://github.com/wefalltomorrow/Soggfy/actions/runs/47046164107): native regressions, both seeded 20,000-iteration ASan/UBSan campaigns, and Windows regression/build/package checks.
