@@ -150,7 +150,9 @@ int main() {
     unconfirmed_terminal_position.Observe("one",0,206.36,true,0);
     for(int second=1;second<=205;second++)
         unconfirmed_terminal_position.Observe("one",second,206.36,true,second);
-    unconfirmed_terminal_position.Observe("one",205.582,206.36,false,206.064);
+    check(unconfirmed_terminal_position.Observe("one",205.582,206.36,false,206.064).empty() &&
+          unconfirmed_terminal_position.near_end_pause_pending,
+          "projected terminal clock does not complete a trailing paused sample");
     check(unconfirmed_terminal_position.Observe("one",205.582,206.36,false,206.590).empty() &&
           unconfirmed_terminal_position.Observe("two",0,180,true,207).empty(),
           "near-end pause without endpoint confirmation is not completed");

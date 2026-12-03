@@ -223,14 +223,15 @@ std::string Listen::Observe(const std::string& key,double pos,double length,
         near_end_pause_pending=false;
     if(eligible && !is_playing && near_end_pause_pending && pos>=duration-0.3)
         done=CompleteListen(*this,finish_time());
-    else if(eligible && playing && !is_playing && pos>=duration-tolerance &&
+    else if(eligible && playing && !is_playing && pos>=duration-0.1 &&
             expected>=duration-0.1)
         done=CompleteListen(*this,finish_time());
     else if(eligible && playing && !is_playing && pos>=duration-tolerance &&
             expected>=duration-1.0) {
         // Preserve a likely natural end when Spotify's stopped position trails
-        // its projected clock by up to a second. Confirm it only if a
-        // subsequent paused sample reaches the final 300 ms within 1.5 seconds.
+        // its projected clock by up to a second. Confirm it only after a later
+        // paused sample reaches the final 300 ms or a track change confirms a
+        // position within 500 ms of the end, both inside the two-second window.
         near_end_pause_pending=true;near_end_pause_time=time;
     }
     sample();return done;
