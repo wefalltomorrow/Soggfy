@@ -1,5 +1,11 @@
 # Engineering milestones
 
+## December 4 run 358 exact-head verification
+
+PR #64 head `5dcfe8328c43d81d1741d1a174bd6397bfee65dc` (parent `beb13bce79956d229fc9fe3cfffa5b8df8943dcd`) passed all four jobs in [GitHub Actions run #358](https://github.com/wefalltomorrow/Soggfy/actions/runs/47312567934). Independent verification of Actions artifact 15831326088 passed: outer archive 3,379,072 bytes, SHA-256 `a66f2a2b20bda7311c0a1ef23f7009813b89096041db3d998e86f17a6cacb9f6`; inner 35-member RC88 package 3,381,447 bytes, SHA-256 `a254b0627c0121cff7c5f69e0fb23fa3f5b4145630666a2a23e810c77de0d092`. The verifier checked ZIP integrity and safe unique paths, seven manifest hashes, validation-worker binding, AMD64 PE32+ structure and imports, 27 packaged source-text files against the exact head, and the embedded Classic UI fixes. Machine-readable evidence and the verifier are `outputs/Soggfy-run358-package-evidence.json` and `outputs/verify_run358_independent.py`. This commit contains documentation changes only over the code tested at `beb13bce79956d229fc9fe3cfffa5b8df8943dcd`.
+
+This verifies the exact-head CI package, not live Spotify behavior. The installed DLL is still the older run #353 candidate; run #358 has not been installed. Live playback, ownership, transition isolation, callback teardown, exact active-instance skip, and stalled-playback recovery remain open as recorded below. The supported Windows desktop-control discovery exhausted its prescribed retries, so Spotify was not force-closed and installation remains pending. PR #64 remains open and unmerged; merge and official release remain separate gates.
+
 ## December 4 run 357 exact-head verification and live acceptance update
 
 PR #64 head `beb13bce79956d229fc9fe3cfffa5b8df8943dcd` passed all four jobs in [GitHub Actions run #357](https://github.com/wefalltomorrow/Soggfy/actions/runs/47124226018): native regressions, two seeded ASan/UBSan campaigns, and Windows build/package checks. Independent verification passed for the 35-member RC88 package (3,380,734 bytes; SHA-256 `c5ff477758e42e7ea607eb031f8c5600fe7f65c69a2e4459ba7fb5a6ff4a6c65`); machine-readable evidence is in `outputs/Soggfy-run357-package-evidence.json`. The staged DLL hash is `27eb34a824441f93f37335475c1ae3e9ec572e9757764cebeaa9f89103bacf3e`.
