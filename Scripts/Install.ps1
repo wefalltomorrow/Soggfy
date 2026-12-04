@@ -36,7 +36,7 @@ trap {
     exit 1
 }
 
-$InstallerVersion = 'RC82'
+$InstallerVersion = 'RC88'
 $PinnedSpotifyVersion = '1.3.1.234'
 $PinnedSpotifyFullVersion = '1.3.1.234.g59d6bf59'
 
