@@ -1,5 +1,37 @@
 # Engineering milestones
 
+## December 4 run 361 exact-head verification
+
+PR #64 head `92cc3ea96719549ffed7b9cc6ce183bb6f8c0ed8` (parent
+`262c6008dbaad507e91de5221a9e7ee700d3789b`) passed all four jobs in
+[GitHub Actions run #361](https://github.com/wefalltomorrow/Soggfy/actions/runs/47330894541): native regressions, both seeded sanitizer campaigns, and Windows regression/build/package checks.
+
+Independent verification of Actions artifact 15840561008 passed: the outer
+archive is 3,380,187 bytes with SHA-256
+`e62763b474903114cba8a52cde3a96eb19bb67cb3be31c49ac4006646646fc8a`; the
+35-member RC88 package is 3,382,572 bytes with SHA-256
+`81ef106a27cfd969595467d0c9b01cc30a3622f1835d8ef964fc70f6a2fcc2a3`. The
+audit checked ZIP integrity and safe unique paths, all seven manifest hashes,
+validation-worker binding, AMD64 PE32+ metadata/imports, all 27 packaged
+source/text files against the exact PR head, and the embedded Classic UI fixes.
+It also confirmed the installer label correction is included in the package.
+The reusable verifier and machine-readable report are
+`outputs/verify_run361_independent.py` and
+`outputs/Soggfy-run361-package-evidence.json`; the outer artifact and inner
+package are retained under `outputs/`.
+
+This verifies the exact-head CI package, not live Spotify acceptance. Spotify
+still has the older run #353 DLL installed (SHA-256
+`56bfbbd05793b9b36c9c3cb8d5c1a60b94bf2cc497bde4c71f7ebf0db5fb9aeb`). The
+latest run #353 diagnostics, through 2026-12-04 12:14:28 UTC, show “Mirage”
+paused at 2.165 seconds, with no decoder activity, no active capture, and zero
+callbacks in flight. The run #361 package has not been installed. No forced
+Spotify process termination was used. Playback ownership and attribution across
+track/ad/DJ/interstitial transitions, callback drain and synchronized shutdown,
+exact active-instance skip, and end-to-end stalled-playback recovery remain
+open. PR #64 remains open and unmerged; merge and official release remain
+separate gates.
+
 ## December 4 run 360 exact-head verification
 
 PR #64 head `262c6008dbaad507e91de5221a9e7ee700d3789b` (parent `1cb627113fb9368c5c6641eb7eb65da8c665f606`) passed all four jobs in [GitHub Actions run #360](https://github.com/wefalltomorrow/Soggfy/actions/runs/47323744835). Independent verification of Actions artifact 15834983897 passed: outer archive 3,379,875 bytes, SHA-256 `7eb30c29d2291bf02f91fe80becbd2f6bd71e96059fd9999b47b132efc247114`; inner 35-member RC88 package 3,382,230 bytes, SHA-256 `6d40a31ddff7dc782a2b3ce57f6ccc8248b41f8f712fedce29baf06feac493d6`. The verifier checked ZIP integrity and safe unique paths, seven manifest hashes, validation-worker binding, AMD64 PE32+ structure and imports, 27 packaged source-text files against the exact head, and the embedded Classic UI fixes. Machine-readable evidence and verifier: `outputs/Soggfy-run360-package-evidence.json` and `outputs/verify_run360_independent.py`. This commit contains documentation-only changes over code commit `5dcfe8328c43d81d1741d1a174bd6397bfee65dc`.
