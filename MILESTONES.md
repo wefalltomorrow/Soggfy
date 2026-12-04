@@ -1,5 +1,35 @@
 # Engineering milestones
 
+## December 4 run 362 exact-head verification
+
+PR #64 head `ee33fff40a394fc7ca731bb75098515ef990e812` (parent
+`92cc3ea96719549ffed7b9cc6ce183bb6f8c0ed8`) passed all four jobs in
+[GitHub Actions run #362](https://github.com/wefalltomorrow/Soggfy/actions/runs/47336801788): native regressions, both seeded sanitizer campaigns, and Windows regression/build/package checks.
+
+Independent verification of Actions artifact 15843966492 passed: the outer
+archive is 3,380,510 bytes with SHA-256
+`41e4dd57845c414c93fa82064c754c4a43255c076e4c39256aabefb3fb657559`; the
+35-member RC88 package is 3,382,935 bytes with SHA-256
+`224db353b8219d8cdef68c61fe21f041df0304b7e6ffe9560031667b9efd12f0`. The
+audit checked ZIP integrity and safe unique paths, all seven manifest hashes,
+validation-worker binding, AMD64 PE32+ metadata/imports, all 27 packaged
+source/text files against the exact PR head, and the embedded Classic UI fixes.
+The reusable verifier and machine-readable report are
+`outputs/verify_run362_independent.py` and
+`outputs/Soggfy-run362-package-evidence.json`; the outer artifact and inner
+package are retained under `outputs/`.
+
+Spotify still has the older run #353 DLL installed (SHA-256
+`56bfbbd05793b9b36c9c3cb8d5c1a60b94bf2cc497bde4c71f7ebf0db5fb9aeb`). It is
+currently running, so run #362 was not installed. The latest supplied run #353
+diagnostics through 2026-12-04 12:14:28 UTC show “Mirage” paused at 2.165
+seconds, no decoder activity, no active capture, and zero callbacks in flight.
+These logs do not validate run #362. Playback ownership and attribution across
+track/ad/DJ/interstitial transitions, callback drain and synchronized shutdown,
+exact active-instance skip, and end-to-end stalled-playback recovery remain
+open. PR #64 remains open and unmerged; merge and official release remain
+separate gates.
+
 ## December 4 run 361 exact-head verification
 
 PR #64 head `92cc3ea96719549ffed7b9cc6ce183bb6f8c0ed8` (parent
