@@ -1,5 +1,46 @@
 # Engineering milestones
 
+## December 6 run 374 verification and refreshed live status
+
+Exact PR #64 head `70a7bba7c297ab2baa8efaf449ae2d3c604960e4` (parent
+`942af13f2ba265f639d9c4d09e42b9ace42522aa`) passed all four jobs in
+[GitHub Actions run #374](https://github.com/wefalltomorrow/Soggfy/actions/runs/47533379059):
+native regressions, both seeded 20,000-iteration ASan/UBSan campaigns, and Windows
+regression/build/package checks.
+
+Independent verification passed for Actions artifact 15938513853 (3,385,656 bytes; SHA-256
+`12cb87bb698c12c071b71d6d13b42a04db3c7a59147362f226c1aa92b78c3a71`) and its 35-member
+RC88 package (3,388,145 bytes; SHA-256
+`6e413f1d9188a1759a111967d4eefa29bd1c79fe793076a3926ff60c1c968286`). ZIP integrity and
+safe unique paths, all seven manifest hashes, validation-worker binding, AMD64 PE32+
+metadata/imports, all 27 packaged source/text files against the exact head, embedded Classic
+UI behavior, and exact head/parent/change scope passed. Evidence is retained in
+`outputs/verify_run374_independent.py` and `outputs/Soggfy-run374-package-evidence.json`.
+
+The package contains the same `version.dll` as the installed candidate (SHA-256
+`edbbeeba7b682b8c91f3e4243093db1dae27b48e32c562decfbfb25813358f16`). A fresh read-only
+check confirmed this file is loaded from Spotify's folder in all seven running Spotify
+processes. The run #374 documentation-only head therefore has no different runtime DLL to
+install.
+
+The latest local diagnostics activity is 2026-12-05 15:13:23 UTC. It identifies Chicane —
+“Saltwater” paused at 2.512 seconds (`playing=0`, `eligible=0`). The 15:13:21 status reports
+zero decoder calls/pages and zero active, ready, heard, or saved capture; the 15:13:22 decoder
+probe reports no calls and `inflight=0`. `Soggfy.log` is unchanged since its 11:22:55 UTC
+configuration record. The Mirage Ogg sequence was rejected; Ten Seconds Before Sunrise and
+Saltwater reached Ogg end-of-stream without matching listen-completion/publication records.
+These logs do not establish a fresh end-to-end capture.
+
+Previously accepted runtime checks remain the Classic Generate M3U save-dialog export,
+downloaded-track skip for one exact Spotify recording, and decoder smoke checks after track
+changes and restart. Playback-instance ownership and capture attribution across track/ad/DJ/
+interstitial transitions, callback completion and synchronized teardown across queued/running,
+cancellation, race, and failure paths, exact active-instance current-track skip, and end-to-end
+stalled-playback recovery remain open. Native podcast MP3 publication and saved-recording
+metadata refresh remain disabled pending adequate ownership, provenance, completeness,
+preservation, and lifecycle evidence. PR #64 remains open and unmerged; merge and official
+release remain separate gates.
+
 ## December 5 run 373 exact-head verification and live snapshot
 
 Exact PR #64 head `942af13f2ba265f639d9c4d09e42b9ace42522aa` (parent
