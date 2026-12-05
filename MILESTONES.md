@@ -1,5 +1,42 @@
 # Engineering milestones
 
+## December 5 run 369 exact-head verification and latest live evidence
+
+PR #64 code candidate 392de6027c6a97c4326e39c3961290d912343454 (parent
+5de1a626da2ba82b52ad58f3d66037ca4f895983) passed all four jobs in
+[GitHub Actions run #369](https://github.com/wefalltomorrow/Soggfy/actions/runs/47511736234):
+native regressions, both seeded sanitizer campaigns, and Windows regression/build/package checks.
+Artifact 15930260166 is 3,383,295 bytes (SHA-256
+ba69c3b9448fd987471cb94fd3206dc1e0a2afd4552073265921b6ecd964fb75). Its
+35-member RC88 package is 3,385,843 bytes (SHA-256
+139ece76dfbdd796c879aa279046353f86fa06e5f8e1f40d64d4f4e89836a6d8).
+
+Independent verification passed ZIP integrity and safe unique paths, all seven manifest hashes,
+validation-worker binding, AMD64 PE32+ metadata/imports, all 27 packaged source/text files
+against the exact head, embedded Classic UI checks, and exact head/parent/change scope. The
+verifier and report are outputs/verify_run369_independent.py and
+outputs/Soggfy-run369-package-evidence.json. The installed run #369 DLL hash is
+edbbeeba7b682b8c91f3e4243093db1dae27b48e32c562decfbfb25813358f16; read-only module
+inspection confirmed it loaded from the Spotify folder in all seven running Spotify processes.
+The replaced run #364 DLL remains preserved at
+version.dll.soggfy-before-run369-20261205 (SHA-256
+27eb34a824441f93f37335475c1ae3e9ec572e9757764cebeaa9f89103bacf3e).
+
+Diagnostics through 2026-12-05 11:35:03 UTC show Chicane — Saltwater paused at 2.512 seconds
+(playing=0, eligible=0), with no decoder calls, active or saved capture, or callbacks in flight.
+Earlier logs record a rejected Mirage Ogg page-sequence gap and Ogg end-of-stream for Ten Seconds
+Before Sunrise and Saltwater, without matching listen-completion or publication records. The
+run #369 restart verifies installation and startup; it does not establish fresh playback capture
+or publication.
+
+Playback-instance ownership and capture attribution across track/ad/DJ/interstitial transitions,
+callback completion and synchronized teardown across queued/running, cancellation, race and
+failure paths, exact active-instance current-track skip, and end-to-end stalled-playback recovery
+remain open. Native podcast MP3 publication and saved-recording metadata refresh remain disabled
+pending adequate ownership, provenance, completeness, preservation and lifecycle evidence. Previously
+accepted Classic M3U save-dialog and exact-recording skip checks remain as recorded below. PR #64
+remains open and unmerged; merge and official release remain separate gates.
+
 ## December 5 run 367 exact-head verification and latest live evidence
 
 PR #64 head `a01e12b3c5edde36f2fe318e1b65e5a6553214e7` (parent
