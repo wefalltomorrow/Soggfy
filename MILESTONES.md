@@ -1,5 +1,31 @@
 # Engineering milestones
 
+## December 5 run 367 exact-head verification and latest live evidence
+
+PR #64 head `a01e12b3c5edde36f2fe318e1b65e5a6553214e7` (parent
+`0a5e474967c1d6daa585abc20f466b58d26915bd`) passed all four jobs in
+[GitHub Actions run #367](https://github.com/wefalltomorrow/Soggfy/actions/runs/47505619626):
+native regressions, both seeded sanitizer campaigns, and Windows regression/build/package checks.
+Artifact 15927516026 is 3,383,665 bytes (SHA-256
+`45afcbce2eadef6d32f4665883fac648e15c0fbc816d563921e87cc1311d416a`). Its
+35-member RC88 package is 3,385,970 bytes (SHA-256
+`672eda7e94687ba1684d128dfc6dd15fe97b8211572bd028e758d6ad9dd13c02`). Independent
+checks passed for ZIP integrity and safe unique paths, all seven manifest hashes, validation-worker
+binding, AMD64 PE32+ metadata/imports, all 27 packaged source/text files against the exact head,
+embedded Classic UI checks, and exact head/parent/change scope. The DLL hash is unchanged from
+run #364 and is already installed; this documentation-only head requires no new runtime binary.
+
+The latest local diagnostics end at 2026-12-05 10:17:45 UTC. Saltwater remains paused at
+2.512 seconds (`playing=0`, `eligible=0`), with no decoder calls, active or saved capture,
+or callbacks in flight. The earlier Mirage Ogg sequence-gap rejection and Ogg end-of-stream
+records for Ten Seconds Before Sunrise and Saltwater still have no corresponding listen completion
+or publication evidence. These records do not establish fresh end-to-end capture acceptance.
+
+Previously accepted Classic M3U save-dialog and exact-recording skip checks remain as recorded
+below. Playback-instance ownership and attribution across track/ad/DJ/interstitial transitions,
+callback drain and synchronized shutdown, exact active-instance skip, and stalled-playback recovery
+remain open. PR #64 remains open and unmerged; merge and official release remain separate gates.
+
 ## December 5 run 366 exact-head verification and latest live evidence
 
 PR #64 documentation-only head `0a5e474967c1d6daa585abc20f466b58d26915bd`
