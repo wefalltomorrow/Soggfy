@@ -8,11 +8,19 @@ struct RollbackStatus {
     bool disabled = true;
     bool removed = true;
     bool quiescent = true;
+    bool callback_entry_quiescent = true;
 
     void ObserveDisable(bool safe) noexcept { disabled = disabled && safe; }
     void ObserveRemove(bool safe) noexcept { removed = removed && safe; }
     void ObserveQuiescence(bool safe) noexcept { quiescent = quiescent && safe; }
-    bool CanRelease() const noexcept { return disabled && removed && quiescent; }
+    // A zero callback count is insufficient if a thread may already be in the
+    // detour prologue but has not reached the callback guard yet.
+    void ObserveCallbackEntryQuiescence(bool safe) noexcept {
+        callback_entry_quiescent = callback_entry_quiescent && safe;
+    }
+    bool CanRelease() const noexcept {
+        return disabled && removed && quiescent && callback_entry_quiescent;
+    }
 };
 
 class CallbackCounter {

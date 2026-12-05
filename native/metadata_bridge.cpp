@@ -786,33 +786,49 @@ void StartMetadataCollector(HMODULE cef) {
   const bool stopped=WaitForSingleObject(thread,5000)==WAIT_OBJECT_0;CloseHandle(thread);thread=nullptr;
   if(stopped&&status_stopped){CloseHandle(message_event);message_event=nullptr;CloseHandle(status_event);status_event=nullptr;}return stopped&&status_stopped;
  };
+ auto stop_worker_preserving_callback_state=[&] {
+  metadata_polling.store(false,std::memory_order_release);metadata_running.store(false,std::memory_order_release);
+  SetEvent(message_event);SetEvent(status_event);
+  const bool status_stopped=!status_thread||WaitForSingleObject(status_thread,5000)==WAIT_OBJECT_0;
+  const bool stopped=WaitForSingleObject(thread,5000)==WAIT_OBJECT_0;
+  if(status_thread){CloseHandle(status_thread);status_thread=nullptr;}
+  if(thread){CloseHandle(thread);thread=nullptr;}
+  return stopped&&status_stopped;
+ };
  if(!status_thread){if(stop_worker())metadata_init.Retry(now);else metadata_init.MarkUnsupported();return;}
  auto status=MH_Initialize();if(status==MH_ERROR_ALREADY_INITIALIZED)status=MH_OK;
  if(status!=MH_OK){if(stop_worker()){HistoryLog("metadata MinHook initialization failed; retry scheduled");metadata_init.Retry(now);}else{HistoryLog("metadata worker did not quiesce; state preserved");metadata_init.MarkUnsupported();}return;}
  const char* names[]={"cef_browser_host_create_browser","cef_browser_host_create_browser_sync","cef_browser_view_create"};
  void* callbacks[]={reinterpret_cast<void*>(CreateHook),reinterpret_cast<void*>(SyncHook),reinterpret_cast<void*>(ViewHook)};
  void** originals[]={reinterpret_cast<void**>(&original_create),reinterpret_cast<void**>(&original_sync),reinterpret_cast<void**>(&original_view)};
- void* created_targets[3]={};unsigned created_count=0;hooks::InstallCounts counts;
+ void* created_targets[3]={};unsigned created_count=0;hooks::InstallCounts counts;bool enable_attempted=false;
  for(unsigned i=0;i<3;i++){
   auto target=reinterpret_cast<void*>(GetProcAddress(cef,names[i]));if(!target)continue;
   counts.Found();status=MH_CreateHook(target,callbacks[i],originals[i]);counts.Created(status==MH_OK);
   if(status!=MH_OK){char line[200];snprintf(line,sizeof(line),"metadata hook %s create failed: %s",names[i],MH_StatusToString(status));HistoryLog(line);continue;}
   created_targets[created_count]=target;
-  status=MH_EnableHook(target);counts.Enabled(status==MH_OK);
+  enable_attempted=true;status=MH_EnableHook(target);counts.Enabled(status==MH_OK);
   ++created_count;
   if(status!=MH_OK){char line[200];snprintf(line,sizeof(line),"metadata hook %s enable failed: %s",names[i],MH_StatusToString(status));HistoryLog(line);continue;}
  }
  if(!counts.Usable()){
-  char line[180];snprintf(line,sizeof(line),"metadata collector unavailable: found=%u created=%u enabled=%u; retry scheduled",counts.found,counts.created,counts.enabled);HistoryLog(line);
+  char line[180];snprintf(line,sizeof(line),"metadata collector unavailable: found=%u created=%u enabled=%u",counts.found,counts.created,counts.enabled);HistoryLog(line);
   hooks::RollbackStatus rollback;
   auto disabled=[](MH_STATUS value){return value==MH_OK||value==MH_ERROR_DISABLED||value==MH_ERROR_NOT_CREATED;};
   auto removed=[](MH_STATUS value){return value==MH_OK||value==MH_ERROR_NOT_CREATED;};
   for(unsigned i=0;i<created_count;i++)rollback.ObserveDisable(disabled(MH_DisableHook(created_targets[i])));
-  for(unsigned waited=0;metadata_callbacks.Active()&&waited<5000;++waited)Sleep(1);
-  rollback.ObserveQuiescence(metadata_callbacks.Active()==0);
-  if(rollback.quiescent)for(unsigned i=0;i<created_count;i++)rollback.ObserveRemove(removed(MH_RemoveHook(created_targets[i])));
+  rollback.ObserveQuiescence(hooks::WaitForCallbacksToDrain(metadata_callbacks,5000,[]{Sleep(1);}));
+  rollback.ObserveCallbackEntryQuiescence(!enable_attempted);
+  if(rollback.disabled&&rollback.quiescent&&rollback.callback_entry_quiescent)
+   for(unsigned i=0;i<created_count;i++)rollback.ObserveRemove(removed(MH_RemoveHook(created_targets[i])));
   if(rollback.CanRelease()&&stop_worker())metadata_init.Retry(now);
-  else {if(thread)CloseHandle(thread);if(status_thread)CloseHandle(status_thread);HistoryLog("metadata rollback incomplete; callback state preserved and retries disabled");metadata_init.MarkUnsupported();}
+  else {
+   stop_worker_preserving_callback_state();
+   HistoryLog(enable_attempted?
+    "metadata activation failed after hook enable; callback-reachable state preserved for process lifetime":
+    "metadata rollback incomplete; callback-reachable state preserved and retries disabled");
+   metadata_init.MarkUnsupported();
+  }
   return;
  }
  metadata_polling.store(true,std::memory_order_release);SetEvent(message_event);CloseHandle(thread);CloseHandle(status_thread);metadata_init.Activate();

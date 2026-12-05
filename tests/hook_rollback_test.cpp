@@ -31,6 +31,13 @@ int main() {
     active_callback.ObserveQuiescence(false);
     assert(!active_callback.CanRelease());
 
+    hooks::RollbackStatus callback_entry_gap;
+    callback_entry_gap.ObserveDisable(true);
+    callback_entry_gap.ObserveRemove(true);
+    callback_entry_gap.ObserveQuiescence(true);
+    callback_entry_gap.ObserveCallbackEntryQuiescence(false);
+    assert(!callback_entry_gap.CanRelease());
+
     hooks::CallbackCounter counter;
     assert(counter.Active() == 0);
     assert(hooks::WaitForCallbacksToDrain(counter, 0, [] {}));
@@ -115,4 +122,41 @@ int main() {
     stuck.join();
     assert(stuck_counter.Active() == 0);
     assert(!timed_out_rollback.CanRelease());
+
+    // Model a dispatched detour paused before Enter(). The callback counter
+    // cannot see this gap, so zero active callbacks alone cannot release state.
+    hooks::CallbackCounter dispatch_gap_counter;
+    std::mutex dispatch_gap_mutex;
+    std::condition_variable dispatch_gap_changed;
+    bool dispatched = false;
+    bool enter_callback = false;
+    std::thread dispatch_gap([&] {
+        {
+            std::unique_lock<std::mutex> lock(dispatch_gap_mutex);
+            dispatched = true;
+            dispatch_gap_changed.notify_all();
+            dispatch_gap_changed.wait(lock, [&] { return enter_callback; });
+        }
+        auto guard = dispatch_gap_counter.Enter();
+    });
+    {
+        std::unique_lock<std::mutex> lock(dispatch_gap_mutex);
+        const bool reached_detour = dispatch_gap_changed.wait_for(
+            lock, std::chrono::seconds(1), [&] { return dispatched; });
+        assert(reached_detour);
+    }
+    assert(hooks::WaitForCallbacksToDrain(dispatch_gap_counter, 0, [] {}));
+    hooks::RollbackStatus dispatch_gap_rollback;
+    dispatch_gap_rollback.ObserveDisable(true);
+    dispatch_gap_rollback.ObserveRemove(true);
+    dispatch_gap_rollback.ObserveQuiescence(true);
+    dispatch_gap_rollback.ObserveCallbackEntryQuiescence(false);
+    assert(!dispatch_gap_rollback.CanRelease());
+    {
+        std::lock_guard<std::mutex> lock(dispatch_gap_mutex);
+        enter_callback = true;
+    }
+    dispatch_gap_changed.notify_all();
+    dispatch_gap.join();
+    assert(dispatch_gap_counter.Active() == 0);
 }
