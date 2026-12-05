@@ -1,5 +1,37 @@
 # Engineering milestones
 
+## December 5 run 366 exact-head verification and latest live evidence
+
+PR #64 documentation-only head `0a5e474967c1d6daa585abc20f466b58d26915bd`
+(parent `c13badc5010e21fc5f6938117afca3b8387c02df`; code candidate
+`b1a054c1c790d22c52c33b242657ffc867f5c7ca`) passed all four jobs in
+[GitHub Actions run #366](https://github.com/wefalltomorrow/Soggfy/actions/runs/47502788315):
+native regressions, both seeded sanitizer campaigns, and Windows regression/build/package checks.
+Artifact 15925777758 is 3,383,116 bytes (SHA-256
+`edf9c62eef3598cba27654a31ddf4c5573a70de165d16a7f28cd7ec830eb757e`). Its
+35-member RC88 package is 3,385,431 bytes (SHA-256
+`8064d7b5f1a036b9347c32ce17f7f11730226c869906733e2df9ffa2887790e7`). Independent
+checks passed for both ZIPs, package path safety and uniqueness, all seven manifest hashes,
+matching runtime/launcher DLLs, and packaged README/MILESTONES content against this exact
+head after Windows line-ending normalization. GitHub's Windows job also passed PE metadata
+and release-hash checks. The package DLL remains SHA-256
+`27eb34a824441f93f37335475c1ae3e9ec572e9757764cebeaa9f89103bacf3e`, unchanged from
+run #364 and the installed build; this documentation commit contains no runtime code change.
+
+The latest local diagnostics end at 2026-12-05 09:16:51 UTC. They still show Chicane —
+Saltwater paused at 2.512 seconds (`playing=0`, `eligible=0`), with no decoder calls, no
+active or saved capture, and zero callbacks in flight. `Soggfy.log` shows Ogg end-of-stream
+for Tiësto — Ten Seconds Before Sunrise and Saltwater, but no matching `listen_complete` or
+`publish_done` entries and no corresponding output files. The Mirage sequence-gap rejection
+also remains recorded. These logs do not establish fresh end-to-end publication. The cause
+of the missing completions/publications remains unproven.
+
+Playback-instance ownership and attribution across track/ad/DJ/interstitial transitions,
+callback drain and synchronized shutdown, exact active-instance skip, and stalled-playback
+recovery remain open. Previously accepted Classic M3U save-dialog and exact-recording skip
+checks remain as recorded below. PR #64 remains open and unmerged; merge and official release
+remain separate gates.
+
 ## December 5 run 365 exact-head verification and live acceptance
 
 PR #64 documentation snapshot `c13badc5010e21fc5f6938117afca3b8387c02df`
