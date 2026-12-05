@@ -1,0 +1,120 @@
+{
+  "run": 344,
+  "run_id": 47056654188,
+  "artifact_id": 15695619525,
+  "head": "bf38b0eb68c89d6060722ae5ebe9ac489c188f00",
+  "parent": "9a082f9e5dcbcab1482b3bcb1269161df1d450c2",
+  "result": "PASS",
+  "outer_artifact": {
+    "bytes": 3375881,
+    "sha256": "b1387e8399e25ad6a6ee95b997c88d7beed9a1318df7404744c47f206060627d"
+  },
+  "package": {
+    "name": "Soggfy-v3.0.0-rc.88-Windows-x64.zip",
+    "bytes": 3378127,
+    "sha256": "a149fa7e261b738f125a6dceaad2c7814b07fe5caa9cced2ad08b8950b5b849b",
+    "members": 35
+  },
+  "checks": {
+    "zip_crc_and_safe_unique_members": true,
+    "manifest_hashes": 7,
+    "validation_worker_binding": true,
+    "amd64_pe32_plus_and_imports": {
+      "version.dll": {
+        "machine": "0x8664",
+        "optional_magic": "0x020b",
+        "sections": [
+          ".text",
+          ".data",
+          ".rdata",
+          ".pdata",
+          ".xdata",
+          ".bss",
+          ".edata",
+          ".idata",
+          ".tls",
+          ".rsrc",
+          ".reloc"
+        ],
+        "imports": [
+          "bcrypt.dll",
+          "iphlpapi.dll",
+          "kernel32.dll",
+          "msvcrt.dll",
+          "ole32.dll",
+          "api-ms-win-core-winrt-l1-1-0.dll",
+          "api-ms-win-core-winrt-string-l1-1-0.dll",
+          "shell32.dll",
+          "user32.dll",
+          "winhttp.dll"
+        ]
+      },
+      "Launcher/Soggfy.exe": {
+        "machine": "0x8664",
+        "optional_magic": "0x020b",
+        "sections": [
+          ".text",
+          ".data",
+          ".rdata",
+          ".pdata",
+          ".xdata",
+          ".bss",
+          ".idata",
+          ".tls",
+          ".rsrc",
+          ".reloc"
+        ],
+        "imports": [
+          "kernel32.dll",
+          "msvcrt.dll",
+          "user32.dll"
+        ]
+      },
+      "SoggfyValidation-df9e7ae9ab30035309cde9e4cd1a0c4a078b21651eddece30b5835d8127790ee.exe": {
+        "machine": "0x8664",
+        "optional_magic": "0x020b",
+        "sections": [
+          ".text",
+          ".data",
+          ".rdata",
+          ".pdata",
+          ".xdata",
+          ".bss",
+          ".idata",
+          ".tls",
+          ".rsrc",
+          ".reloc"
+        ],
+        "imports": [
+          "kernel32.dll",
+          "msvcrt.dll"
+        ]
+      }
+    },
+    "packaged_source_text_files_matched_exact_head": 27,
+    "embedded_classic_header_m3u_fix": [
+      "function isCollectionHeaderButton(",
+      "More options for ",
+      "function collectionFromRoute()",
+      "const collectionUri=[selection?.contextUri,...(selection?.trackUris||[])]",
+      "const collectionUri=contextUris.find(uri=>/^spotify:(playlist|album):[A-Za-z0-9]+$/",
+      "if(sgf.hasM3UContext?.(collectionUri))",
+      "sgf.generateM3U?.(collectionUri)"
+    ],
+    "exact_head_parent_and_change_scope": [
+      "MILESTONES.md",
+      "README.md",
+      "outputs/Soggfy-run343-package-evidence.json",
+      "outputs/verify_run343_independent.py"
+    ],
+    "changed_members_from_run343": [
+      "MILESTONES.md",
+      "README.md"
+    ],
+    "build_info_baseline": "Soggfy version: 3.0.0-rc.88\nTarget: x86_64-w64-mingw32\nC compiler: gcc.exe (Rev7, Built by MSYS2 project) 16.2.0\nC++ compiler: g++.exe (Rev7, Built by MSYS2 project) 16.2.0\nLinker: GNU ld (GNU Binutils) 2.47.20260726\nResource compiler: GNU windres (GNU Binutils) 2.47.20260726\nStrip: GNU strip (GNU Binutils) 2.47.20260726\nSOURCE_DATE_EPOCH: 1\n",
+    "build_info_current": "Soggfy version: 3.0.0-rc.88\nTarget: x86_64-w64-mingw32\nC compiler: gcc.exe (Rev7, Built by MSYS2 project) 16.2.0\nC++ compiler: g++.exe (Rev7, Built by MSYS2 project) 16.2.0\nLinker: GNU ld (GNU Binutils) 2.47.20260726\nResource compiler: GNU windres (GNU Binutils) 2.47.20260726\nStrip: GNU strip (GNU Binutils) 2.47.20260726\nSOURCE_DATE_EPOCH: 1\n"
+  },
+  "limitations": [
+    "Package provenance does not establish live Spotify acceptance."
+  ]
+}

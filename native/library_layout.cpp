@@ -1,4 +1,5 @@
 #include "library_layout.h"
+#include "spotify_identity.h"
 #include <cwctype>
 #include <cstdio>
 #include <vector>
@@ -23,7 +24,7 @@ static std::wstring Safe(std::wstring s,const wchar_t* fallback) {
     return s;
 }
 std::wstring EscapePathValue(const std::wstring& value,const std::wstring& replacement_mode,
-                             const wchar_t* fallback) {
+                             const wchar_t* fallback,std::size_t max_length) {
     std::wstring s=value;
     auto replacement=[&](wchar_t c)->std::wstring {
         if(replacement_mode==L"-")return L"-";
@@ -51,7 +52,7 @@ std::wstring EscapePathValue(const std::wstring& value,const std::wstring& repla
     for(size_t i=out.size();i && out[i-1]==L' ';--i)out[i-1]=L'\u2002';
     for(size_t i=out.size();i && out[i-1]==L'.';--i)out[i-1]=L'\uFF0E';
     if(out.empty())out=fallback;
-    if(out.size()>120)out.resize(120);
+    if(out.size()>max_length)out.resize(max_length);
     if(ReservedName(out))out+=L'\u2002';
     return out;
 }
@@ -87,7 +88,10 @@ static std::wstring RenderSegment(std::wstring part,const Catalog& c,const std::
     ReplaceAll(part,L"{release_date}",EscapePathValue(c.release_date,invalid_char_replacement,L""));
     ReplaceAll(part,L"{multi_disc_paren}",c.total_discs>1&&c.disc?L" (CD "+Number(c.disc)+L")":L"");
     ReplaceAll(part,L"{ext}",EscapePathValue(ext,invalid_char_replacement,L"bin"));
-    return EscapePathValue(part,invalid_char_replacement,L"_");
+    // Individual metadata fields are capped at 120 characters above. Keep room
+    // for a long artist list, the title, separators, and extension in the final
+    // Windows filename component (which must stay below 255 UTF-16 code units).
+    return EscapePathValue(part,invalid_char_replacement,L"_",250);
 }
 static bool EndsWithInsensitive(const std::wstring& value,const std::wstring& suffix) {
     if(suffix.size()>value.size())return false;
@@ -167,5 +171,26 @@ bool HigherQuality(const Quality& incoming,const Quality& existing) {
         incoming.bitrate>existing.bitrate && incoming.rate>=existing.rate;
     return incoming.bits && existing.bits && incoming.bits>=existing.bits && incoming.rate>=existing.rate &&
         (incoming.bits>existing.bits || incoming.rate>existing.rate);
+}
+std::vector<std::wstring> DuplicatePaths(const std::wstring& root,const std::wstring& canonical,const std::string& uri) {
+    if(!ValidSpotifyUri(uri,"track"))return {};
+    auto base=root;
+    while(!base.empty()&&(base.back()==L'\\'||base.back()==L'/'))base.pop_back();
+    if(canonical.compare(0,base.size()+1,base+L"\\")!=0)return {};
+    const auto slash=canonical.find_last_of(L"\\/"),dot=canonical.find_last_of(L'.');
+    if(slash==std::wstring::npos||dot==std::wstring::npos||dot<=slash)return {};
+    const auto folder=canonical.substr(base.size()+1,slash-base.size());
+    const auto extension=canonical.substr(dot);
+    std::vector<std::wstring> paths;
+    for(size_t length:{10u,14u,22u}) {
+        const auto id=uri.substr(uri.size()-length);
+        const auto suffix=L" [t-"+std::wstring(id.begin(),id.end())+L"]"+extension;
+        if(suffix.size()>=200)return {};
+        auto name=canonical.substr(slash+1,dot-slash-1);
+        if(name.size()+suffix.size()>200)name.resize(200-suffix.size());
+        while(!name.empty()&&(name.back()==L' '||name.back()==L'.'||(name.back()>=0xd800&&name.back()<=0xdbff)))name.pop_back();
+        paths.push_back(base+L"\\Duplicates\\"+folder+name+suffix);
+    }
+    return paths;
 }
 }
