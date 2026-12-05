@@ -1,5 +1,38 @@
 # Engineering milestones
 
+## December 5 run 365 exact-head verification and live acceptance
+
+PR #64 documentation snapshot `c13badc5010e21fc5f6938117afca3b8387c02df`
+(parent code candidate `b1a054c1c790d22c52c33b242657ffc867f5c7ca`) passed all four
+jobs in [GitHub Actions run #365](https://github.com/wefalltomorrow/Soggfy/actions/runs/47476973374): native regressions, both seeded sanitizer campaigns, and Windows regression/build/package checks.
+
+Independent verification passed for artifact 15915486407: the outer archive is
+3,382,154 bytes (SHA-256 `8e04c8eea7a7b1d11b5ec7d76f6b11e849de3961ad9ffb0a357090a239135ce1`);
+the 35-member RC88 package is 3,384,497 bytes (SHA-256
+`a53fe751cf89235f3a2edc12e2829f8ae4ddfadc70ef273328e50679df06fbff`). The audit
+checked ZIP integrity and safe unique paths, all seven manifest hashes, validation-worker
+binding, AMD64 PE32+ metadata/imports, 27 packaged source/text files against the exact
+code candidate, and embedded Classic UI behavior. The verifier and report are
+`outputs/verify_run365_independent.py` and `outputs/Soggfy-run365-package-evidence.json`.
+
+Run #365 changed only README and milestone documentation; its `version.dll` is the same
+binary as run #364. The installed DLL SHA-256 is `27eb34a824441f93f37335475c1ae3e9ec572e9757764cebeaa9f89103bacf3e`, matching the package, and read-only module inspection found it loaded from the Spotify directory in all seven running Spotify processes. This confirms which build is running; it does not provide a new runtime code change.
+
+The supplied December 5 logs do not establish a successful fresh publication. At 04:17 UTC,
+Ticon — Mirage was rejected after Ogg page sequence 13 arrived while sequence 3 was expected.
+Tiësto — Ten Seconds Before Sunrise and Chicane — Saltwater later reached Ogg end-of-stream,
+but neither has a `listen_complete` or `publish_done` event, and no matching output file was
+found. Diagnostics through 08:50 UTC show Saltwater paused at 2.512 seconds with no decoder
+calls, active capture, saved capture, or callbacks in flight. Treat these as decoder smoke
+evidence only, not accepted end-to-end captures. The precise reason each completed stream was
+not published remains unproven.
+
+Playback-instance ownership and attribution across track/ad/DJ/interstitial transitions,
+callback drain and synchronized shutdown, exact active-instance skip, and stalled-playback
+recovery remain open. Previously accepted Classic M3U save-dialog and exact-recording skip
+checks remain as recorded below. PR #64 remains open and unmerged; merge and official release
+remain separate gates.
+
 ## December 4 run 362 exact-head verification
 
 PR #64 head `ee33fff40a394fc7ca731bb75098515ef990e812` (parent
