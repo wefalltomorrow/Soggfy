@@ -1,5 +1,39 @@
 # Engineering milestones
 
+## December 6 run 377 verification and live completion evidence
+
+PR #64 code head `09c24fee21d3dacae08e8f708546d26d1636c184` (parent
+`f92ac2962b5bc2c14040bb8a91c0196ed1adfa0a`) passed all four jobs in
+[GitHub Actions run #377](https://github.com/wefalltomorrow/Soggfy/actions/runs/47627210564):
+native regressions, both seeded 20,000-iteration ASan/UBSan campaigns, and Windows
+regression/build/package checks. The native CI validates the focused paused-near-end
+completion regression. Independent verification passed for Actions artifact 15977814721
+(3,387,911 bytes; SHA-256
+`99D5AE5E4933DD92B451992EC263EA1DDB480336274BAD8C504934B50CEF93AF`) and its 35-member
+RC88 package (3,390,293 bytes; SHA-256
+`76687753E6D9A41BD02F6C112EAA6BACB4F0C2DE2C0D6EDF6B9236B97E93D8C4`). The packaged
+`version.dll` matches the installed run #377 DLL (SHA-256
+`08EAF85B58EB2342336E78E085DA32BFB2450124FCFDB382F4F9E63B0E5C8A28`).
+
+The December 6 diagnostics record `skipDownloaded=1`. The queue handler examines Spotify's
+upcoming `nextUp` entries and removes an entry only after its downloaded status is known to
+be `DONE`; it does not disable completion handling for the current song. If a downloaded
+track is removed before it starts, no capture is expected for that skipped track. That does
+not explain the current-song case in this log: Alex K — “Promised Land — K's Tribute to Wayne
+Edit” started at 08:08:26 UTC and produced a complete 215.492789-second Ogg stream (1,021
+pages; 4,292,004 bytes), but no matching `listen_complete` or publication record followed.
+Audioslave — “Like a Stone” then completed at 08:16:58 and published at 08:17:02 UTC. This
+shows an unresolved completion-reporting gap despite a complete Ogg stream; these logs do not
+establish its cause.
+
+The log totals at the latest check are 17 `listen_complete`, 16 `publish_done`, 16
+`finished`, and 2 `failed` records. Diagnostics through 08:58:18 UTC show Adventure Club —
+“Gold (feat. Yuna)” paused at 2.512 seconds (`playing=0`, `eligible=0`), with no decoder
+calls or active/ready/saved capture. These entries establish some successful capture and
+publication, one unresolved missing completion, and an inactive paused snapshot; they do not
+establish consistent live acceptance. PR #64 remains open and unmerged, and run #377 is not
+an official release.
+
 ## December 6 paused-track completion regression
 
 The December 6 live logs show that Skip Downloaded Tracks was enabled, but it does not
@@ -15,8 +49,9 @@ The listener fix now retains the initial paused sample and its projected endpoin
 confirm a natural end on the next track identity when the projected endpoint is close or a
 bounded paused-timeline advance supplies the missing evidence. The two regression fixtures
 use the observed Wild Ones and Time Adventure positions; the existing stable, unchanged
-778 ms-short case remains incomplete. The focused C++ test could not run in this Windows
-checkout because no C++ compiler is installed, so the PR's native CI must validate it.
+778 ms-short case remains incomplete. The focused C++ test could not run locally in this Windows
+checkout because no C++ compiler is installed. The exact PR head subsequently passed native
+regressions in CI run #377 above.
 
 Alesso’s late Ogg BOS with no stream association remains a separate open issue. PR #64 remains
 open and unmerged, and no official release has been made from this change.
