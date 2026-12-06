@@ -118,6 +118,18 @@ int main() {
           "Wild Ones paused sample waits for identity confirmation");
     check(projected_pause_transition.Observe("two",0.701,211.204,true,233.2)=="one",
           "Wild Ones 547 ms lag is confirmed by its close projected endpoint");
+    Listen near_exact_projected_pause_transition;
+    near_exact_projected_pause_transition.Observe("one",0,215.492,true,0);
+    for(int second=1;second<=214;second++)
+        near_exact_projected_pause_transition.Observe("one",second,215.492,true,second);
+    near_exact_projected_pause_transition.Observe("one",214.416,215.492,true,214.416);
+    near_exact_projected_pause_transition.Observe("one",214.943,215.492,true,214.943);
+    check(near_exact_projected_pause_transition.Observe("one",214.990,215.492,false,215.475).empty() &&
+          near_exact_projected_pause_transition.near_end_pause_pending,
+          "Promised Land near-end pause waits for its next identity");
+    near_exact_projected_pause_transition.Observe("one",214.686,215.492,false,216.006);
+    check(near_exact_projected_pause_transition.Observe("two",0.487,293.960,true,216.521,1,true)=="one",
+          "Promised Land 485 ms sample lag is confirmed by a near-exact endpoint projection");
     Listen advancing_paused_timeline;
     advancing_paused_timeline.Observe("one",0,211.204,true,0);
     for(int second=1;second<=210;second++)

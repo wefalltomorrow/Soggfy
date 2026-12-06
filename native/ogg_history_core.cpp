@@ -117,14 +117,21 @@ bool NaturalEnd(const Listen& l,double time) {
     // A near-end pause is strong evidence when the stopped position reaches
     // the final 500 ms. Spotify can also report a lagging position at pause:
     // accept a projected endpoint within 500 ms when it is within 300 ms of
-    // that sample, or a plausible continued timeline advance that ends within
-    // one second. In every case the next identity must arrive within two seconds.
+    // that sample. If the projection is within 100 ms of the actual endpoint,
+    // tolerate a sample gap up to 500 ms; otherwise a stale sample could turn
+    // an ordinary near-end pause into a false completion. A plausible continued
+    // timeline advance may also confirm an endpoint within one second. In every
+    // case the next identity must arrive within two seconds.
     if(l.near_end_pause_pending) {
         const bool observed_near_end=l.last_position>=l.duration-0.5 ||
             (l.near_end_pause_advanced && l.last_position>=l.duration-1.0);
+        const double projected_sample_gap=
+            std::fabs(l.near_end_pause_projected_position-l.near_end_pause_position);
         const bool projected_near_end=
             l.near_end_pause_projected_position>=l.duration-0.5 &&
-            std::fabs(l.near_end_pause_projected_position-l.near_end_pause_position)<=0.3;
+            (projected_sample_gap<=0.3 ||
+             (l.near_end_pause_projected_position>=l.duration-0.1 &&
+              projected_sample_gap<=0.5));
         return time>=l.near_end_pause_time &&
             time-l.near_end_pause_time<=near_end_pause_confirmation &&
             (observed_near_end || projected_near_end);
