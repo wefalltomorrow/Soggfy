@@ -1,22 +1,32 @@
 # Soggfy
 
-A maintained Windows x64 continuation of Soggfy with the old Soggfy Spotify UI on top of the modern Floggfy capture engine.
+A maintained Windows x64 continuation of Soggfy with the old Soggfy Spotify UI and selectively ported Floggfy behavior.
 
-The goal is to keep the interaction model people used in old Soggfy on the modern x64 capture backend. RC40 deliberately uses Spotify 1.3.1.234 as the supported playback-speed baseline after abandoning the unstable 1.3.3.264 experiment line.
+**Engineering status (December 6, 2026):** PR #64 code head `09c24fee21d3dacae08e8f708546d26d1636c184` (parent `f92ac2962b5bc2c14040bb8a91c0196ed1adfa0a`) passed all four jobs in [CI run #377](https://github.com/wefalltomorrow/Soggfy/actions/runs/47627210564): native regressions, both seeded 20,000-iteration ASan/UBSan campaigns, and Windows regression/build/package checks. Independent package verification passed for Actions artifact 15977814721 (3,387,911 bytes; SHA-256 `99D5AE5E4933DD92B451992EC263EA1DDB480336274BAD8C504934B50CEF93AF`) and the 35-member RC88 package (3,390,293 bytes; SHA-256 `76687753E6D9A41BD02F6C112EAA6BACB4F0C2DE2C0D6EDF6B9236B97E93D8C4`). The package DLL matches the installed run #377 DLL (SHA-256 `08EAF85B58EB2342336E78E085DA32BFB2450124FCFDB382F4F9E63B0E5C8A28`). Run #377 validates the near-end paused-completion regression in CI; it does not close the remaining live ownership, transition, shutdown, skip, and recovery acceptance checks.
+
+**Live acceptance status (December 6, 2026):** The current logs include 17 `listen_complete` records, 16 completed publications, 16 `finished` records, and two failures. At 08:40 UTC the diagnostics recorded `skipDownloaded=1`. This option filters already-downloaded entries from Spotify's upcoming `nextUp` queue; it does not suppress capture completion for the song currently playing. “Promised Land” started at 08:08:26 UTC and produced a complete 215.493-second Ogg stream (1,021 pages; 4,292,004 bytes), but no matching `listen_complete` or publication record appeared. “Like a Stone” then completed and published successfully at 08:16:58–08:17:02 UTC. Thus the queue setting does not explain the missing completion for “Promised Land,” and its separate completion gap remains unresolved. The latest diagnostics, through 08:58:18 UTC, show Adventure Club — “Gold (feat. Yuna)” paused at 2.512 seconds with `eligible=0`, no decoder calls, and no active/ready/saved capture. The logs show working end-to-end captures as well as an unresolved missed completion; they do not establish reliable acceptance across all playback cases.
+
+Previously accepted checks include the Classic Generate M3U save-dialog export (25 local entries), downloaded-track skip for one exact Spotify recording, and decoder smoke checks after a track change and restart. Playback-instance ownership and capture attribution across track/ad/DJ/interstitial transitions, callback drain and synchronized shutdown, exact active-instance current-track skip, and end-to-end stalled-playback recovery remain open. Native podcast MP3 publication and saved-recording metadata refresh remain disabled pending adequate ownership and lifecycle evidence. PR #64 remains open and unmerged; merge and official release remain separate gates. See [MILESTONES.md](MILESTONES.md) for the full evidence ledger.
+
+The current playback-speed target is Spotify Windows x64 1.3.1.234.g59d6bf59. Exact 1.3.10.2586 static capture patterns pass the independent Python audit, but playback-speed discovery and pinned decoder checks fail; the production scanner has not been run on 1.3.10, and runtime behavior remains unverified, so 1.3.10 remains unsupported and disabled. Exact 1.3.11.2657 and 1.3.12.2778 DLLs fail Soggfy's current capture and speed checks. See [SPOTIFY_COMPATIBILITY.md](SPOTIFY_COMPATIBILITY.md) and [FLOGGFY_20261130_REVIEW.md](FLOGGFY_20261130_REVIEW.md).
+
+Run #377 is a verified CI/package candidate, not an official release; its DLL matches the installed run #377 binary.
 
 ## What it does
+
+**Spotify compatibility:** Playback speed and statically validated capture signatures are pinned to Windows x64 Spotify 1.3.1.234.g59d6bf59; live capture ownership and lifecycle still need runtime evidence. Spotify 1.3.10.2586 has a signed exact-DLL static audit with passing capture-pattern/layout checks, but speed and pinned decoder checks fail and the client remains unsupported pending direct scanner and runtime validation. Exact 1.3.11.2657 and 1.3.12.2778 DLLs fail Soggfy's capture-signature and speed checks and remain unsupported. Floggfy's checks do not establish Soggfy compatibility. See [SPOTIFY_COMPATIBILITY.md](SPOTIFY_COMPATIBILITY.md) and the [November 30 Floggfy review](FLOGGFY_20261130_REVIEW.md).
 
 - Uses the old Soggfy-style top-bar Downloads button and Soggfy settings modal.
 - Shows per-track status icons for downloading, converting, completed, failed, warning and ignored states.
 - Restores Skip Downloaded Tracks, Skip Ignored Tracks, Ignore/Unignore and Generate M3U.
 - Offers a conservative 1–30x playback-speed control only on explicitly runtime-validated Spotify player ABIs. Unsupported or newer builds fail closed at 1x instead of risking startup.
 - Restores old-style output presets including MP3, M4A/AAC, Opus and custom FFmpeg output.
-- Always captures Spotify's native Ogg or FLAC first, and keeps native FLAC lossless.
+- Captures Spotify's native Ogg or FLAC data and keeps native FLAC lossless. Direct native podcast MP3 capture remains disabled pending stronger playback-identity and lifetime evidence.
 - Embeds artwork, lyrics and rich locally cached metadata when enabled.
 - Can save cover art, synchronized lyrics as .lrc, plain lyrics as .txt, and Spotify Canvas video.
 - Uses separate track and podcast path templates.
 - Refuses incomplete, skipped, seeked or broken captures instead of publishing partial files.
-- Skips equal or better existing files and atomically replaces lower-quality copies.
+- Skips equal or better existing files and protects quality upgrades with identity checks and destination locks.
 - Uses dynamic x64 hook discovery instead of fixed Spotify offsets.
 - Keeps capture, UI, metadata and playback-speed integrations independent. Soggfy handles telemetry privacy filtering; SpotX handles ads and Spotify update blocking.
 - Preserves Floggfy RC5's current Song / Quality / Format / Sample-rate information inside the Classic settings UI.
@@ -24,9 +34,51 @@ The goal is to keep the interaction model people used in old Soggfy on the moder
 - Recognizes legacy Soggfy libraries, including flat `Artist - Track` / `All Artists - Track` files and existing audio in a different output format.
 - Keeps Floggfy's native To Disk menu only as an optional troubleshooting fallback.
 
+RC88 packages a build-bound validation helper beside each DLL. The installer
+uses a filename containing its build hash and retains older helpers for rollback.
+Uninstall retains the matching helper when restoring a DLL backup. Saved-recording
+metadata rewriting remains disabled pending the preservation and coordination
+work described in METADATA_REFRESH_DESIGN.md. Keep the extracted package complete.
+
+RC75 adds installation-directory rollback, bounded event-driven manual watch
+conversion and native playlist save acknowledgements. Failed rollback retains
+recovery files; only confirmed publication reports Saved. See RELEASE_NOTES.md
+for scope and MILESTONES.md for remaining work.
+
+RC74 adds cached playback IDs, pause/buffering checks and capture fences around
+observed unsupported, remote or stale playback. The heartbeat runs with metadata
+enrichment off. Exact decoder-to-playback binding and live acceptance remain open;
+one-second polling does not guarantee all ads are isolated. See RELEASE_NOTES.md.
+
+RC73 isolates decoder events across settings changes and queue loss, carries
+scoped decoder ownership through nested calls, and rejects known owner conflicts.
+It does not yet establish Spotify playback-instance or advertisement identity.
+
+RC72 adds track-identity duplicate routing and album URI tags. A verified different
+track at the configured path routes to Duplicates with escalating ID suffixes;
+legacy files keep their established paths. Classic recognizes tagged duplicates,
+and native/manual conversion copies both container and audio-stream metadata.
+Identity reads support Ogg, FLAC and MP3 ID3; unsupported or oversized metadata
+does not authorize an identity-based upgrade. See RELEASE_NOTES.md for limits.
+
+RC71 fixes buffer allocation recovery, checks launcher architecture before stopping
+Spotify, and requires a matching package to verify DLL ownership before uninstall.
+An unrelated DLL is retained even with -Force; use the package matching the installed
+version. See [UPSTREAMS.md](UPSTREAMS.md) and [FLOGGFY_20261130_REVIEW.md](FLOGGFY_20261130_REVIEW.md) for the current Floggfy comparison and remaining compatibility gaps.
+RC70 bounds manual conversion time, supervises converter child processes, and
+protects conversion sources against concurrent writes and replacement at deletion.
+It retains RC69 conversion/watch reliability, queue recovery and complete M3U export.
+It also retains the RC68 large-library lookup and paged visible-track improvements.
+Incomplete library scans show a warning. Conversion retries can reuse a validated
+retained Ogg/FLAC file while preserving it; retries occur when a capture reaches
+publication, so Skip Downloaded may need to be disabled for a replay. The manual
+PostProcess script validates output before deleting an original and uses MP3
+320 kbps. See RELEASE_NOTES.md and VALIDATION.md for candidate test results and
+the remaining live Spotify validation requirement.
+
 ## Install
 
-**RC40 targets Spotify Windows x64 1.3.1.234.** That is the runtime-validated baseline for Soggfy's native 1-30x playback-speed hook. The Spotify 1.3.3.264 experiment line has been rolled back rather than carried into this build. Existing saved speeds above 30x are automatically limited to 30x. Other Spotify versions fail closed for native playback speed. Microsoft Store installs remain unvalidated.
+**The published RC61 package targets Spotify Windows x64 1.3.1.234.g59d6bf59.** That is the only supported target for Soggfy's native 1–30x playback-speed hook; saved speeds above 30x are limited to 30x, and other versions fail closed. Static audits of exact 1.3.11.2657 and 1.3.12.2778 client DLLs found none of Soggfy's six capture signatures; the speed checks also fail. Floggfy v1.4.2's startup/hook checks do not establish Soggfy compatibility. See the [compatibility matrix](SPOTIFY_COMPATIBILITY.md) before trying another client. Microsoft Store installs remain unvalidated. RC88 is a verified CI candidate, not an official release; use the [Releases page](https://github.com/wefalltomorrow/Soggfy/releases) for published packages.
 
 Releases use a single all-in-one Windows x64 ZIP. It contains both startup modes; install **only one**.
 
@@ -73,6 +125,8 @@ The context menu restores Ignore / Unignore and Generate M3U. Ignore rules can a
 
 Capture always starts from Spotify's native compressed Ogg or FLAC data. Optional FFmpeg conversion happens only after the complete native file has been validated and published.
 
+MP3 presets convert a validated native Ogg/FLAC capture. They do not enable direct capture of Spotify's native podcast MP3 stream; that feature remains disabled until decoder association, recording completeness and native lifetime are established.
+
 Built-in presets include:
 
 - Original OGG / FLAC
@@ -88,6 +142,18 @@ Built-in presets include:
 If an FFmpeg build does not include libfdk_aac, the old FDK-labelled M4A presets automatically fall back to FFmpeg's native AAC encoder instead of simply failing.
 
 By default the validated native Ogg/FLAC is retained after conversion. Scripts\PostProcess.ps1 is also included for manual/batch conversion workflows.
+
+The manual converter supports Windows PowerShell 5.1 and PowerShell 7. Keep
+Scripts/ConverterProcess.cs beside PostProcess.ps1. FFmpegPath accepts an .exe or
+.ps1 wrapper. Successful converters and wrappers must leave stderr empty;
+informational wrapper output can use stdout. FFmpeg runs at error log level,
+and any stderr byte rejects that attempt even if its exit code is zero. Encoding
+and full output validation share one deadline: by default,
+five minutes plus one second per 64 KiB of source data, capped at six hours.
+Use -TimeoutSeconds 900 to choose a 15-minute budget per file. A timed-out file is
+retained; watch mode continues to other files and retries it with bounded backoff.
+Stopping PowerShell terminates supervised converter descendants. Forcibly ending
+PowerShell can leave a temporary output because script cleanup cannot then run.
 
 ## Output paths
 
@@ -113,6 +179,8 @@ The regression suite tests both cases directly, including converted MP3 lookup, 
 
 Skip Downloaded Tracks checks the configured path template first, but accepts any supported existing audio extension rather than only the currently selected output format. It also has a conservative fallback for old flat libraries named `Artist - Track.ext` or `All Artists - Track.ext`. The fallback requires an exact artist/title filename match; title-only files are not guessed. If multiple files match the same track, the UI reports a warning instead of treating the result as safely downloaded.
 
+When enabled, Skip Downloaded Tracks removes recognized matches from Spotify's upcoming queue. It does not disable capture for a track that is already playing. To test a track already marked downloaded, temporarily turn this setting off or play a track that is not already in the library.
+
 ## Fallback UI
 
 The Floggfy-style native To Disk menu is suppressed while Classic UI is enabled.
@@ -125,9 +193,35 @@ If the injected UI is unavailable after a Spotify update, capture can still be e
 
 ## Diagnostics
 
-`Soggfy.log` is written in the configured save root when Log is enabled. Normal logging includes per-track start/failure/completion information, effective playback speed, Ogg BOS/EOS and rejection context, stream/listen association and publication/post-processing stages.
+### Optional connectivity workaround
 
-Enable **Debug log** in Soggfy settings for the high-volume timeline trace: each media-session sample plus replayed Ogg-page details. This is intended for short troubleshooting runs because the log is capped and rotates by truncation when it reaches its size limit.
+RC83 changes the legacy connectivity override from unconditional to explicit
+opt-in. If Windows incorrectly reports no Internet and you rely on this workaround,
+set NetworkPatch=1 under [To Disk] in SpotifyHistory.ini, then restart Spotify.
+The default and missing-key behavior is off. Only the unquoted value 1 enables it;
+duplicate keys, malformed/unreadable input and files larger than 64 KiB opt out.
+This option is separate from Block telemetry and SpotX. It treats a usable adapter
+address as Internet connectivity; it does not test actual Internet reachability.
+Edits take effect at the next startup and survive unrelated Classic settings saves.
+
+### Logging
+
+Choose **Log detail** in Classic settings, or set **LogLevel** under **[To Disk]**:
+0 disables logging; 1 records completions, warnings and failures; 2 adds activity;
+4 adds diagnostics. Fresh installs default to 1. Existing INIs without LogLevel
+retain their Log/DebugLog behavior (off=0, normal=2, debug=4). Explicit invalid
+levels normalize to 1; exact values 0, 1, 2 and 4 are accepted.
+
+Activity goes to Soggfy.log; diagnostic traces go to Soggfy-diagnostics.log
+in the save root. Each has an independent 128-record queue and a 5 MiB file cap.
+Producers do not wait for queue space. Overflow/lock-contention drops are reported
+per lane; a diagnostic burst cannot consume activity queue slots. Both lanes use
+one disk worker, so this does not isolate disk latency. Files reset at their cap.
+Scripts/Diagnose.ps1 includes the last 80 lines from each file.
+
+For a bounded raw-stream investigation, set `StreamDump=1` under `[To Disk]`
+in `SpotifyHistory.ini` and restart. The default is off. Session payloads and
+replay instructions are documented in [AUDIO-HISTORY.md](AUDIO-HISTORY.md).
 
 ## Safety / implementation notes
 

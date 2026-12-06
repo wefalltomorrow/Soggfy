@@ -37,6 +37,10 @@ int main() {
     t.all_artists=L"AC/DC / Guest";
     auto artists=RelativePathTemplate(t,L".ogg",L"{all_artist_names} - {track_name}.{ext}",true);
     check(artists==L"AC／DC, Guest - Track／Name.ogg","artist separator normalization preserves AC/DC");
+    Catalog long_names; long_names.all_artists=std::wstring(140,L'A'); long_names.title=std::wstring(140,L'T');
+    const auto long_filename=RelativePathTemplate(long_names,L".ogg",L"{all_artist_names} - {track_name}.{ext}");
+    check(long_filename==std::wstring(120,L'A')+L" - "+std::wstring(120,L'T')+L".ogg",
+          "long artist lists preserve the complete track title and extension");
     check(RelativePathTemplate(t,L".ogg",L"..\\{track_name}",true).empty(),"template traversal rejected");
     Catalog issue150; issue150.artist=L"AC/DC"; issue150.album_artist=L"AC/DC"; issue150.album=L"Back in Black";
     issue150.title=L"Hells Bells"; issue150.track=1;
@@ -52,6 +56,12 @@ int main() {
           L"D:\\Music\\Album Artist\\Track／Name.ogg","template appends real capture extension");
 
     Quality high{Codec::Vorbis,44100,2,0,320000},low{Codec::Vorbis,44100,2,0,160000};
+    const std::string identity="spotify:track:0123456789ABCDEFGHIJKL";
+    const auto duplicate=DuplicatePaths(L"D:\\Music",L"D:\\Music\\Custom\\東京.ogg",identity);
+    check(duplicate.size()==3&&duplicate[0]==L"D:\\Music\\Duplicates\\Custom\\東京 [t-CDEFGHIJKL].ogg","duplicate preserves Unicode and custom hierarchy");
+    check(duplicate[2]==L"D:\\Music\\Duplicates\\Custom\\東京 [t-0123456789ABCDEFGHIJKL].ogg","full identity fallback");
+    check(DuplicatePaths(L"D:\\Music",L"D:\\Music\\Song.ogg","spotify:track:short").empty(),"invalid identity cannot route duplicate");
+    check(DuplicatePaths(L"D:\\Music",L"D:\\Other\\Song.ogg",identity).empty(),"duplicate stays inside configured root");
     check(HigherQuality(high,low),"higher Vorbis bitrate upgrades");
     check(!HigherQuality(low,high) && !HigherQuality(high,high),"equal or better existing Vorbis skipped");
     Quality flac{Codec::Flac,44100,2,16,0},hires{Codec::Flac,48000,2,24,0};
