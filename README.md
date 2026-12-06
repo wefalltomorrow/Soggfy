@@ -179,6 +179,8 @@ The regression suite tests both cases directly, including converted MP3 lookup, 
 
 Skip Downloaded Tracks checks the configured path template first, but accepts any supported existing audio extension rather than only the currently selected output format. It also has a conservative fallback for old flat libraries named `Artist - Track.ext` or `All Artists - Track.ext`. The fallback requires an exact artist/title filename match; title-only files are not guessed. If multiple files match the same track, the UI reports a warning instead of treating the result as safely downloaded.
 
+When enabled, Skip Downloaded Tracks removes recognized matches from Spotify's upcoming queue. It does not disable capture for a track that is already playing. To test a track already marked downloaded, temporarily turn this setting off or play a track that is not already in the library.
+
 ## Fallback UI
 
 The Floggfy-style native To Disk menu is suppressed while Classic UI is enabled.

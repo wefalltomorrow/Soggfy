@@ -81,6 +81,7 @@ const char* ListenRejectName(ListenReject reason) {
 
 void Listen::Invalidate(ListenReject reason) {
     eligible=false;pending_start=false;transient=false;near_end_pause_pending=false;
+    near_end_pause_advanced=false;
     phase=ListenPhase::Tracking;reject=reason;
 }
 namespace {
@@ -102,22 +103,32 @@ void BeginListen(Listen& l,const std::string& key,double pos,double length,
     l.eligible=!key.empty() && (observed_start || pos<=std::max(1.5,rate*0.75));
     l.pending_start=!l.eligible && !key.empty();l.phase=ListenPhase::Tracking;
     l.reject=l.eligible||key.empty()?ListenReject::None:ListenReject::StartTooLate;
-    l.near_end_pause_pending=false;
+    l.near_end_pause_pending=false;l.near_end_pause_advanced=false;
     l.last_time=time;l.last_position=pos;l.playing=playing;l.last_rate=rate;
     if(!key.empty())++l.generation;
 }
 std::string CompleteListen(Listen& l,double time) {
     l.completed_generation=l.generation;l.completed_start=l.start_time;
     l.completed_time=time;l.completed_duration=l.duration;
-    l.eligible=false;l.pending_start=false;l.near_end_pause_pending=false;return l.identity;
+    l.eligible=false;l.pending_start=false;l.near_end_pause_pending=false;
+    l.near_end_pause_advanced=false;return l.identity;
 }
 bool NaturalEnd(const Listen& l,double time) {
-    // A near-end pause is already strong evidence once its final position is
-    // confirmed. Give the next identity two seconds to arrive after the pause.
-    if(l.near_end_pause_pending)
+    // A near-end pause is strong evidence when the stopped position reaches
+    // the final 500 ms. Spotify can also report a lagging position at pause:
+    // accept a projected endpoint within 500 ms when it is within 300 ms of
+    // that sample, or a plausible continued timeline advance that ends within
+    // one second. In every case the next identity must arrive within two seconds.
+    if(l.near_end_pause_pending) {
+        const bool observed_near_end=l.last_position>=l.duration-0.5 ||
+            (l.near_end_pause_advanced && l.last_position>=l.duration-1.0);
+        const bool projected_near_end=
+            l.near_end_pause_projected_position>=l.duration-0.5 &&
+            std::fabs(l.near_end_pause_projected_position-l.near_end_pause_position)<=0.3;
         return time>=l.near_end_pause_time &&
             time-l.near_end_pause_time<=near_end_pause_confirmation &&
-            l.last_position>=l.duration-0.5;
+            (observed_near_end || projected_near_end);
+    }
     const double elapsed=time-l.last_time;
     return l.eligible && l.playing && l.duration>0 && elapsed>=0 && elapsed<=3 &&
         l.last_position+elapsed*l.last_rate>=l.duration-0.1;
@@ -217,10 +228,16 @@ std::string Listen::Observe(const std::string& key,double pos,double length,
         else if(pos>expected+tolerance)Invalidate(ListenReject::PositionAhead);
         else if(std::fabs(length-duration)>1)Invalidate(ListenReject::DurationChanged);
     }
+    const double paused_elapsed=time-last_time;
+    const double paused_advance=pos-last_position;
+    if(near_end_pause_pending && !playing && !is_playing &&
+       paused_elapsed>0 && paused_elapsed<=1.5 &&
+       paused_advance>=0.05 && paused_advance<=paused_elapsed*1.25+0.1)
+        near_end_pause_advanced=true;
     if(near_end_pause_pending &&
        (is_playing || time<near_end_pause_time ||
         time-near_end_pause_time>near_end_pause_confirmation))
-        near_end_pause_pending=false;
+        {near_end_pause_pending=false;near_end_pause_advanced=false;}
     if(eligible && !is_playing && near_end_pause_pending && pos>=duration-0.3)
         done=CompleteListen(*this,finish_time());
     else if(eligible && playing && !is_playing && pos>=duration-0.1 &&
@@ -231,8 +248,11 @@ std::string Listen::Observe(const std::string& key,double pos,double length,
         // Preserve a likely natural end when Spotify's stopped position trails
         // its projected clock by up to a second. Confirm it only after a later
         // paused sample reaches the final 300 ms or a track change confirms a
-        // position within 500 ms of the end, both inside the two-second window.
+        // final position within 500 ms, a close projected endpoint, or a
+        // plausible paused-timeline advance within one second.
         near_end_pause_pending=true;near_end_pause_time=time;
+        near_end_pause_position=pos;near_end_pause_projected_position=expected;
+        near_end_pause_advanced=false;
     }
     sample();return done;
 }

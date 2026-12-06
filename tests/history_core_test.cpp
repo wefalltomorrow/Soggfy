@@ -108,6 +108,28 @@ int main() {
           "live terminal sample records a near-end pause");
     check(live_boundary_transition.Observe("two",0.6,343,true,318.6,1,true)=="one",
           "track transition accepts the observed 394 ms terminal lag");
+    Listen projected_pause_transition;
+    projected_pause_transition.Observe("one",0,232.946,true,0);
+    for(int second=1;second<=232;second++)
+        projected_pause_transition.Observe("one",second,232.946,true,second);
+    projected_pause_transition.Observe("one",232.114,232.946,true,232.114);
+    check(projected_pause_transition.Observe("one",232.399,232.946,false,232.630).empty() &&
+          projected_pause_transition.near_end_pause_pending,
+          "Wild Ones paused sample waits for identity confirmation");
+    check(projected_pause_transition.Observe("two",0.701,211.204,true,233.2)=="one",
+          "Wild Ones 547 ms lag is confirmed by its close projected endpoint");
+    Listen advancing_paused_timeline;
+    advancing_paused_timeline.Observe("one",0,211.204,true,0);
+    for(int second=1;second<=210;second++)
+        advancing_paused_timeline.Observe("one",second,211.204,true,second);
+    advancing_paused_timeline.Observe("one",210.267,211.204,true,210.267);
+    check(advancing_paused_timeline.Observe("one",210.307,211.204,false,210.798).empty() &&
+          advancing_paused_timeline.near_end_pause_pending,
+          "Time Adventure lagging terminal pause waits for more evidence");
+    advancing_paused_timeline.Observe("one",210.436,211.204,false,211.314);
+    check(advancing_paused_timeline.near_end_pause_advanced &&
+          advancing_paused_timeline.Observe("two",0.638,240.120,true,212.0)=="one",
+          "Time Adventure paused timeline advance confirms its 768 ms lag");
     Listen delayed_paused_endpoint;
     delayed_paused_endpoint.Observe("one",0,200,true,0);
     for(int second=1;second<=198;second++)

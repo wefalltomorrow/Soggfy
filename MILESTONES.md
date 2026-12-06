@@ -1,5 +1,26 @@
 # Engineering milestones
 
+## December 6 paused-track completion regression
+
+The December 6 live logs show that Skip Downloaded Tracks was enabled, but it does not
+explain the two missing completion records. The queue handler reads Spotify's upcoming
+`nextUp` entries and removes only tracks whose library status is `DONE`; it does not stop
+capture for the current song. Wild Ones and Time Adventure both started normally and each
+produced Ogg end-of-stream data. Their playback diagnostics then showed a near-end paused
+position that lagged the reported duration, and neither received `listen_complete`. By
+contrast, Jessica Curry — “Finding the Pattern…” completed and published at 07:21:42–07:21:46
+UTC with the same setting enabled.
+
+The listener fix now retains the initial paused sample and its projected endpoint, and can
+confirm a natural end on the next track identity when the projected endpoint is close or a
+bounded paused-timeline advance supplies the missing evidence. The two regression fixtures
+use the observed Wild Ones and Time Adventure positions; the existing stable, unchanged
+778 ms-short case remains incomplete. The focused C++ test could not run in this Windows
+checkout because no C++ compiler is installed, so the PR's native CI must validate it.
+
+Alesso’s late Ogg BOS with no stream association remains a separate open issue. PR #64 remains
+open and unmerged, and no official release has been made from this change.
+
 ## December 6 run 374 verification and refreshed live status
 
 Exact PR #64 head `70a7bba7c297ab2baa8efaf449ae2d3c604960e4` (parent

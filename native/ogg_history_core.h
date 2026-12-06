@@ -45,9 +45,10 @@ struct Listen {
     double wrap_time = 0, wrap_start = 0, wrap_position = 0, wrap_length = 0;
     double wrap_last_time = 0, wrap_last_position = 0, wrap_rate = 1;
     double last_expected = 0, last_elapsed = 0, last_tolerance = 0, last_rate = 1;
-    double near_end_pause_time = 0;
+    double near_end_pause_time = 0, near_end_pause_position = 0;
+    double near_end_pause_projected_position = 0;
     bool eligible = false, playing = false, transient = false, pending_start = false;
-    bool near_end_pause_pending = false;
+    bool near_end_pause_pending = false, near_end_pause_advanced = false;
     ListenReject reject = ListenReject::None;
     void Invalidate(ListenReject reason=ListenReject::ClockDiscontinuity);
     std::string Observe(const std::string& key, double position, double length,
