@@ -2,21 +2,56 @@
 
 ## Floggfy v1.5.0 Windows x64 target audit — December 7, 2026
 
-Floggfy's current README says its Windows x64 development testing covered Spotify
-1.2.97 and 1.3.9 through 1.3.12; it names exact build 1.3.12.2781 for live
-startup, FLAC capture, and playlist extraction. This is the comparison target,
+Floggfy v1.5.0's release notes list Spotify 1.3.9, 1.3.11, and 1.3.12 as
+tested. Its README gives a broader Windows x64 development-test range of 1.2.97
+and 1.3.9 through 1.3.12, and names exact build 1.3.12.2781 for live startup,
+FLAC capture, and playlist extraction. These are upstream-reported test targets,
 not evidence of Soggfy compatibility. Soggfy's exact-build matrix is in
 `SPOTIFY_COMPATIBILITY.md`: only 1.3.1.234 is supported; 1.3.10.2586 remains
 an unsupported static capture candidate; 1.3.11.2657 and 1.3.12.2778 fail the
-current static gates; 1.3.12.2781 has not been audited. Exact upstream client
-builds for the 1.2.97 and 1.3.9 families are not identified in Floggfy's README.
-The 1.3.12.2778 audit cannot be used to claim 1.3.12.2781 support.
+current static gates; 1.3.12.2781 has not been audited. Floggfy's release notes
+do not identify exact patch builds for 1.3.9, 1.3.11, or 1.3.12; its README
+names only 1.3.12.2781 for those specific live checks. The 1.3.12.2778 audit
+cannot be used to claim 1.3.12.2781 support.
 
-The most recent CI run before the next code-bearing change is run #385 on PR head
-244b6563c3eeccff645e75f42be3ccbe49cf7c31; all four jobs passed. That result
-predates the local playback-boundary and timestamp-validation changes and does
-not verify them. Newer Spotify builds remain unsupported until Soggfy's exact
-binary, ABI, runtime ownership, transition, and teardown checks pass.
+PR #64 runtime head b03eb919ba6b25413eee9d202dbdc1f3e1cefc9a passed all four
+jobs in [CI run #386](https://github.com/wefalltomorrow/Soggfy/actions/runs/47777130556):
+native regressions, two seeded 20,000-iteration ASan/UBSan campaigns, and Windows
+regression/build/package checks. The installed version.dll is 2,403,668 bytes
+with SHA-256 400657B8CB368D8AA82D211EE9F5B2D99B33E2B54C9C669771C690CB80D7E611,
+matching the run #386 package. Spotify remains at 1.3.1.234; this build is not
+evidence of support for other Spotify versions.
+
+Floggfy v1.5.0 names exact Spotify build 1.3.12.2781 for live checks, and the
+user can update Spotify manually if that build is needed for Soggfy's audit.
+The local candidate installer is a 1,024-byte zero-filled file with an invalid
+Authenticode result and contains no client DLL. No Spotify update was performed.
+Once the exact client is available, audit its identity and Soggfy's signatures,
+ABI, ownership, teardown, and live behavior before claiming support.
+
+## December 7 run 386 live acceptance — 10:21 UTC
+
+The supplied logs span 08:31:41–10:21:12 UTC. Soggfy.log contains 72 capture
+records, 71 playback-start records, 29 listen_complete events, and two explicit
+failures, with no publication or finished events. The monitored Music/Spotify
+output folder gained no files during this interval. These records do not
+establish completed captures or successful publication.
+
+At 09:40:26 UTC, a playback started; its first recorded Ogg BOS was at 09:41:54
+and position 88.379 seconds of a 94.041-second playback. The next playback began
+at 09:42:01, and the earlier playback has no listen_complete event. At
+10:08:59 UTC, diagnostics sequence 416 and 417 both have flags=0x00 and share
+a later context boundary; they are not EOS records for that earlier playback.
+Skip Downloaded Tracks removes matching tracks from Spotify's upcoming queue;
+it does not suppress capture of a track after playback starts, so it cannot
+account for this missing completion/publication evidence.
+
+The live DLL is the run #386 package DLL, verified by matching SHA-256 at the
+installed path. Spotify remains 1.3.1.234. The current code has passed CI, but
+live capture/publication remains unaccepted; playback ownership through
+transitions, callback completion and synchronized teardown, exact active-instance
+skip, and stalled-playback recovery remain open. PR #64 remains open and
+unmerged; merge and official release are separate gates.
 
 ## December 7 run 384 verification and thirty-two completed live captures
 

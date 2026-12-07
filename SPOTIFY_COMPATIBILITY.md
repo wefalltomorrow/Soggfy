@@ -2,12 +2,15 @@
 
 ## Floggfy v1.5.0 compatibility target
 
-The upstream Windows x64 README lists development testing on Spotify 1.2.97,
-1.3.9, 1.3.10, 1.3.11, and 1.3.12. It names exact build 1.3.12.2781 for
-live startup, FLAC capture, and playlist-extraction checks. Treat these version
-families as the requested comparison target, not as evidence that Soggfy supports
-them or that every patch build in a family behaves identically. Record and audit
-an exact Spotify.dll identity before making any compatibility claim.
+Floggfy v1.5.0's [release notes](https://github.com/Mainkill1/Floggfy/releases/tag/v1.5.0)
+say it was tested with Spotify 1.3.9, 1.3.11, and 1.3.12. The project's
+[Windows x64 README](https://github.com/Mainkill1/Floggfy/blob/v1.5.0/README.md)
+lists a broader development-test range: 1.2.97 and 1.3.9 through 1.3.12. It
+names exact build 1.3.12.2781 for live startup, FLAC capture, and playlist
+extraction checks. These are upstream-reported test targets, not evidence that
+Soggfy supports them or that every patch build in a family behaves identically.
+Record and audit an exact Spotify.dll identity before making any compatibility
+claim.
 
 Soggfy's private native hooks are build-sensitive. “The hook pattern matches”
 is not enough to claim compatibility: a supported client needs exact-binary
@@ -24,14 +27,22 @@ support has a separate decoder ABI gate.
 
 ### Floggfy target-family status
 
-Floggfy v1.5.0 lists development testing on the 1.2.97 and 1.3.9–1.3.12
-families; its exact 1.3.12.2781 build is named for live checks. Soggfy's
-1.3.12.2778 audit is a different client build and cannot be carried forward
-to 1.3.12.2781. The exact upstream patch/build identities for 1.2.97 and 1.3.9
-are not specified in that README. Soggfy's 1.3.10.2586 is only a static capture
-candidate and remains unsupported; 1.3.11.2657 and 1.3.12.2778 fail Soggfy's
-current static gates. Every target remains unsupported until Soggfy-specific
-exact-binary, ABI, ownership, teardown, and live-runtime gates pass.
+Floggfy v1.5.0's release notes name 1.3.9, 1.3.11, and 1.3.12; its README
+also lists 1.2.97 and 1.3.10 in the broader development-test range and names
+1.3.12.2781 for specific live checks. Exact patch builds are not stated for
+the other listed families. Soggfy's 1.3.12.2778 audit is a different client
+build and cannot be carried forward to 1.3.12.2781, which remains unaudited.
+Soggfy's 1.3.10.2586 is only a static capture candidate and remains unsupported;
+1.3.11.2657 and 1.3.12.2778 fail Soggfy's current static gates. Every target
+remains unsupported until Soggfy-specific exact-binary, ABI, ownership, teardown,
+and live-runtime gates pass.
+
+The available local file named as the 1.3.12.2781 installer is only 1,024 zero
+bytes, has an invalid Authenticode result, and contains no usable client DLL.
+No exact 1.3.12.2781 Spotify.dll has therefore been audited. The user can
+update Spotify manually to the upstream-tested build if needed; once installed,
+record and audit the exact client binary before attempting Soggfy compatibility
+work. Spotify was not updated during this review.
 
 ### December 1 production capture scanner check
 

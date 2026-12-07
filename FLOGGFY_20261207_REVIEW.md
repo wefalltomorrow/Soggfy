@@ -11,9 +11,11 @@ and native/tooling/spotify_hook_discovery.cpp at source commit
 - The release adds layout presets and playlist extraction, improves existing-recording
   lookup, revises diagnostics/database locations, adds hook-status alerts, strengthens
   update protection, and simplifies packaging.
-- The README says development testing covered Spotify 1.2.97 and 1.3.9–1.3.12. It
-  specifically identifies Spotify 1.3.12.2781 for live startup, FLAC capture, and
-  playlist-extraction checks. These statements describe Floggfy's tests only.
+- The v1.5.0 release notes list Spotify 1.3.9, 1.3.11, and 1.3.12 as tested. The
+  README gives a broader development-test range of 1.2.97 and 1.3.9–1.3.12, then
+  specifically identifies 1.3.12.2781 for live startup, FLAC capture, and
+  playlist-extraction checks. The release notes do not identify exact patch builds
+  for their three listed families. These statements describe Floggfy's tests only.
 - The hook-discovery source checks mapped AMD64 image bounds, executable sections,
   runtime-function table bounds, signature uniqueness, and specific relationships
   between a decoded-output dispatcher and its playback-pump caller. It also checks
