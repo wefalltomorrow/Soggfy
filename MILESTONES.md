@@ -1,5 +1,55 @@
 # Engineering milestones
 
+## December 7 run 383 verification and twenty-seven completed live captures
+
+PR #64 documentation head 9ca39268f3ade4cfe99c47381a232e04c087a087 (parent
+b02b58410b4461a0e74aef77ee4cb8df4015c33a) passed all four jobs in
+[GitHub Actions run #383](https://github.com/wefalltomorrow/Soggfy/actions/runs/47759456947):
+native regressions, both seeded 20,000-iteration ASan/UBSan campaigns, and Windows
+regression/build/package checks. Independent verification passed for Actions artifact
+16034557449 (3,392,338 bytes; SHA-256
+6182492a0c304d93285e5fb2df7744130f987d461e3d8e56ce3a4e181733f010) and its
+35-member Soggfy-v3.0.0-rc.88-Windows-x64.zip package (3,394,836 bytes; SHA-256
+0a6defa4011b582cc28c6b3d895d533988fc5b0581e31455921f926be5e1c9de). ZIP integrity
+and safe unique paths, all seven manifest hashes, validation-helper binding, AMD64 PE32+
+metadata/imports, all 27 packaged source/text files against the exact head, embedded
+Classic UI checks, and exact head/parent/change scope passed. Run #383 changes only
+README.md and MILESTONES.md; the runtime code head remains
+718a0570467a1980f62b9a0751dd25988659b91e. The installed version.dll SHA-256 is
+d3c820158a7f817a8785c40d1d739ce168394454537b67ca66d425b50ec11c0c.
+
+Since the previous ledger count of 19, eight more tracks each logged listen_complete,
+successful publication, and finished. FFprobe confirmed MP3 audio at 44.1 kHz, stereo,
+320 kbps, with PNG artwork for every output:
+
+| Track | Duration | Bytes | SHA-256 |
+|---|---:|---:|---|
+| Nirvana — “The Man Who Sold The World - Live” | 261.093333 s | 10,548,767 | 355868D26E6AB09B4722E008D0FC3FAB2191ADE8DF7774DA0856FF79D39B64FD |
+| Adventure Club — “Save Me - feat. Adara” | 171.421315 s | 6,994,780 | 43463CC2F86DAD44A26526ED346D9FD0C8E139AF185682329593792377B8E925 |
+| Pink Floyd — “Time” | 422.853333 s | 16,941,104 | 6F5C92811FE47AA0930490DF29F564DDCD98219A96377429D1A64BB165E1F4AE |
+| Kaskade — “Atmosphere” | 231.427483 s | 9,369,176 | 134DDF922B9E5B122EF1D07A1A19D4E489F19BD05328122E8C9BBD995D7CE09E |
+| 50 Cent — “Wanksta” | 219.400000 s | 8,909,956 | 268C3330D82A655304EE5702E6E2C918CC8B3DAF888D856613BB508D04B6183F |
+| Skrillex — “Ease My Mind (feat. Niki and the Dove)” | 302.520000 s | 12,203,683 | F2717EF1E7DD567ABDD2F215A75246788A42D015F8A8789761348AB3B17DE98B |
+| Audioslave — “Show Me How to Live” | 277.840000 s | 11,218,926 | 0B131ECCAC55B2F0546AEC5C9B1562DDFB0E5CC4499B5E65A72AE9B7383D83FF |
+| ILS — “Angels” | 325.706667 s | 13,150,741 | 27A96BF816B314F8A4D60443DFEB03AA6D609BC4B1695A2447305AF022A58E2D |
+
+These bring this acceptance session to 27 complete published captures. Several Ogg BOS/EOS
+records still have different dynamic call-context IDs, so these files do not prove
+playback-instance ownership. “Rapture - Alex K Reworx Edit” reached Ogg EOS but had no
+matching completion or publication before the next track. “Summer Love” was rejected at
+sequence 18 while sequence 3 was expected (three pages, 5,931 bytes); a later BOS had no
+matching EOS or completed publication before the track changed. At 06:45:12 UTC, diagnostics
+showed Paul van Dyk — “Nothing But You - CIrrus Mix” at 208.242 s of 389.863 s with exact
+identity, active playback, and decoder progress; it was still in progress and is not included
+in the count.
+
+Playback-instance attribution through track/ad/DJ/interstitial transitions, callback
+completion and synchronized teardown across queued/running, cancellation, race, and failure
+paths, exact active-instance current-track skip, and end-to-end stalled-playback recovery
+remain open. Native podcast MP3 publication and saved-recording metadata refresh remain
+disabled pending adequate ownership and lifecycle evidence. PR #64 remains open and
+unmerged; merge and official release remain separate gates.
+
 ## December 7 run 382 verification and nineteen completed live captures
 
 PR #64 documentation head b02b58410b4461a0e74aef77ee4cb8df4015c33a (parent
