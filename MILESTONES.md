@@ -1,5 +1,21 @@
 # Engineering milestones
 
+## December 7 run 381 verification and twelve verified live captures
+
+Documentation-only PR head 270a6a4b3ae9caa68e2c75d31cd03831fa0f8484 passed all four jobs in [GitHub Actions run #381](https://github.com/wefalltomorrow/Soggfy/actions/runs/47753268900): native regressions, both seeded 20,000-iteration ASan/UBSan campaigns, and Windows regression/build/package checks. Independently downloaded artifact 16031522598 is 3,390,155 bytes (SHA-256 B80540E31CC5858D3C627172C7E1057702EED4DC18622BEA0D09FF0F1571F9A7); its 35-member RC88 package is 3,392,547 bytes (SHA-256 906771AAABEFFD5C2F39D724D52C98E7C65A4EF7D0A978CA691D196BAA277068). Both packaged DLLs have SHA-256 D3C820158A7F817A8785C40D1D739CE168394454537B67CA66D425B50EC11C0C, matching the installed VERSION.dll and the module loaded by all seven running Spotify processes. Runtime code remains unchanged from head 718a0570467a1980f62b9a0751dd25988659b91e.
+
+Between 04:58:41 and 05:14:02 UTC, five more tracks logged listen_complete, successful MP3 publication, and finished. Each local MP3 was independently inspected with FFprobe (MP3, 44.1 kHz, stereo, 320 kbps) and SHA-256 hashed:
+
+| Track | Duration | Bytes | SHA-256 |
+|---|---:|---:|---|
+| Lynyrd Skynyrd — “Simple Man” | 356.626667 s | 14,397,658 | 742F910C8610C938C9B14A79E8422312A8C79214CE7545886261B98C6AD41EBB |
+| Alex K — “If You Were Mine” | 256.520000 s | 10,347,442 | 09FB4B7B7CA17CAE1931E4A0111F35E865AF3DFBE7EC75AB490C8FCDFC0A8682 |
+| CIRRUS — “Back On A Mission” | 217.760000 s | 8,820,254 | 6D493931E3C412DD8038E0F7B5954DD1B4FDBCE864EB4407C818B72958FF9F2D |
+| Beyoncé — “Sweet Dreams” | 207.480000 s | 8,399,884 | B7C252289AA995213498707176B817369FBE053DD7C4F51D6567D2E36D5AD89B |
+| 3 Doors Down — “Kryptonite” | 233.933333 s | 9,478,215 | D264FD23BCD2FDC96AD140416E1BD0374BFB280415B6AEC1064979495E9FCD05 |
+
+These five bring the observed total to twelve completed and published captures, including the seven listed below. The newer captures also continue to show differing Ogg BOS/EOS context IDs; decoder_context.h defines these as dynamic call contexts, not stable Spotify playback-instance identifiers. At 05:15 UTC a refreshed Spotify view and diagnostic both showed Pink Floyd — “Another Brick in the Wall, Pt. 2”; an earlier accessibility snapshot had still shown the previous track. This confirms that UI observations can lag a track change, but does not settle capture ownership.
+
 ## December 7 run 380 package verification and live capture batch
 
 PR #64 runtime head 718a0570467a1980f62b9a0751dd25988659b91e passed all four jobs in [GitHub Actions run #380](https://github.com/wefalltomorrow/Soggfy/actions/runs/47745083287): native regressions, both seeded 20,000-iteration ASan/UBSan campaigns, and Windows regression/build/package checks. Independent verification passed for Actions artifact 16028491344 (3,388,923 bytes; SHA-256 fbdbc1aa7e7ce551dcb60a6f810c2449fe42bbbaebe1aaf13b9aa3b98d7c5855) and the 35-member RC88 package (3,391,285 bytes; SHA-256 6f49f027937d67adf07e55d8629174dc454437c43fc4bba368c58c93445e6f39). The package DLL, installed DLL, and module loaded by all seven Spotify processes match at SHA-256 d3c820158a7f817a8785c40d1d739ce168394454537b67ca66d425b50ec11c0c. Spotify reports Windows x64 client version 1.3.1.234. The PR remains open and unmerged; no official release was created.
