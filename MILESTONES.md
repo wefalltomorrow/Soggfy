@@ -1,5 +1,52 @@
 # Engineering milestones
 
+## December 7 run 382 verification and nineteen completed live captures
+
+PR #64 documentation head b02b58410b4461a0e74aef77ee4cb8df4015c33a (parent
+270a6a4b3ae9caa68e2c75d31cd03831fa0f8484) passed all four jobs in
+[GitHub Actions run #382](https://github.com/wefalltomorrow/Soggfy/actions/runs/47756073225):
+native regressions, both seeded 20,000-iteration ASan/UBSan campaigns, and Windows
+regression/build/package checks. Independent verification passed for Actions artifact
+16032388058 (3,391,301 bytes; SHA-256
+43f8a08802d0942a311f13b3d4388be35541fb3664b2009092e6928bec73473d) and its
+35-member RC88 package (3,393,759 bytes; SHA-256
+42bb831f60b0ca1f78730163d086c91a4156e61d254cf24cf38180a1ba43c027). Checks covered
+ZIP integrity and safe unique paths, seven manifest hashes, validation-helper binding,
+AMD64 PE32+ metadata/imports, all 27 packaged source/text files against the exact head,
+and the embedded Classic UI behavior. The head changes documentation only; runtime code
+remains at 718a0570467a1980f62b9a0751dd25988659b91e. The independent verifier and
+machine-readable evidence remain untracked under outputs/ and are not part of this PR.
+
+From 05:13:59 through 05:47:59 UTC, seven more tracks logged listen_complete, successful
+MP3 publication, and finished. FFprobe confirmed MP3 audio at 44.1 kHz, stereo, 320 kbps,
+with embedded PNG artwork for each local output:
+
+| Track | Duration | Bytes | SHA-256 |
+|---|---:|---:|---|
+| Pink Floyd — “Another Brick in the Wall, Pt. 2” | 238.946667 s | 9,615,880 | 2A857399A21A33669E1C7D8F946CFEAAEADC7333F7555570A2B2788F75BD8037 |
+| Tristam — “I Remember” | 236.741474 s | 9,507,862 | 338F1A7FFD296B88112CDCDDA7B9152D5F491CE7CF5FA7F6BA83A8AAA6601248 |
+| Adventure Club — “Fade - feat. Zak Waters” | 207.743129 s | 8,447,577 | 52710B63DBE5BD15A0F1FE364DAAD5D79CD181252DA8AD7B29997E4401B52FCE |
+| Sneaky Sound System — “UFO” | 269.200000 s | 10,891,356 | AA47845EEE39AB50B7A9AB50F95FED971EB5D7289B0F2F7F9E388A78AA5EC890 |
+| Art vs Science — “Magic Fountain” | 282.346667 s | 11,366,126 | D4EA9B7E98F1E6088C33BC462F9A7A0EA13D53D3D54AF8A90DAFEF3869B91A04 |
+| Alex K — “Broken Bones - Klub Edit” | 292.524989 s | 11,758,616 | 16F85F1CA2AE3AD746F265B5E384E81FCAB7382CD5F290BB0BD37232B72C55F6 |
+| Feed Me — “Strange Behaviour” | 294.912517 s | 11,932,240 | 388DB6BB164BAB91245A46C7AF624ACB5EF9C4F62A97D5D198B6066F17DF0220 |
+
+These bring this acceptance session to 19 complete published captures. Several Ogg BOS/EOS
+records still have different dynamic call-context IDs, so the complete files do not prove
+capture ownership by Spotify playback instance. “Fallin’” had an Ogg EOS at 05:28:52 UTC,
+but no matching listen_complete, publication, or finished record before the next track
+started at 05:28:54 UTC; it remains a failed/incomplete case and does not count toward the
+19. At 05:49:39 UTC, diagnostics for Nirvana — “The Man Who Sold The World - Live” showed
+exact_identity=1, eligible=1, active capture, and decoder progress; it was still playing
+and is not counted as complete at that sample.
+
+The remaining live gates are playback-instance attribution through track/ad/DJ/interstitial
+transitions; callback completion and synchronized teardown across queued/running,
+cancellation, race, and failure paths; exact active-instance current-track skip; and
+end-to-end stalled-playback recovery. Native podcast MP3 publication and saved-recording
+metadata refresh remain disabled pending adequate ownership and lifecycle evidence. PR #64
+remains open and unmerged; merge and official release remain separate gates.
+
 ## December 7 run 381 verification and twelve verified live captures
 
 Documentation-only PR head 270a6a4b3ae9caa68e2c75d31cd03831fa0f8484 passed all four jobs in [GitHub Actions run #381](https://github.com/wefalltomorrow/Soggfy/actions/runs/47753268900): native regressions, both seeded 20,000-iteration ASan/UBSan campaigns, and Windows regression/build/package checks. Independently downloaded artifact 16031522598 is 3,390,155 bytes (SHA-256 B80540E31CC5858D3C627172C7E1057702EED4DC18622BEA0D09FF0F1571F9A7); its 35-member RC88 package is 3,392,547 bytes (SHA-256 906771AAABEFFD5C2F39D724D52C98E7C65A4EF7D0A978CA691D196BAA277068). Both packaged DLLs have SHA-256 D3C820158A7F817A8785C40D1D739CE168394454537B67CA66D425B50EC11C0C, matching the installed VERSION.dll and the module loaded by all seven running Spotify processes. Runtime code remains unchanged from head 718a0570467a1980f62b9a0751dd25988659b91e.
