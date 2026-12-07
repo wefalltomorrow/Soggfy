@@ -1,5 +1,18 @@
 # Engineering milestones
 
+## December 7 CI run 387 — current PR head
+
+PR #64 head 685974dea88ae2eca92a2d25aafef2aa5ae97a05 passed all four jobs in
+[GitHub Actions run #387](https://github.com/wefalltomorrow/Soggfy/actions/runs/47799919406):
+native regressions, two seeded ASan/UBSan campaigns, and Windows regression/build/package
+checks. This commit changes documentation only. Run #386 remains the latest runtime-tested
+build and the installed version.dll (2,403,668 bytes; SHA-256
+400657B8CB368D8AA82D211EE9F5B2D99B33E2B54C9C669771C690CB80D7E611). Run #387 does not
+add live Spotify acceptance evidence. The latest supplied live-log snapshot documented
+below ends at 10:21 UTC; the local log files have since been modified, so no newer runtime
+conclusion is claimed here. PR #64 remains open and unmerged; merge and official release
+remain separate gates.
+
 ## Floggfy v1.5.0 Windows x64 target audit — December 7, 2026
 
 Floggfy v1.5.0's release notes list Spotify 1.3.9, 1.3.11, and 1.3.12 as
