@@ -1057,6 +1057,12 @@ static DWORD WINAPI Worker(LPVOID) {
                 const auto previous_phase=listen.phase;
                 bool was_eligible=listen.eligible;const bool prior_playing=listen.playing;
                 double prior_position=listen.last_position,prior_duration=listen.duration,prior_time=listen.last_time;
+                const auto previous_reject=listen.reject;
+                const double previous_expected=listen.last_expected;
+                const double previous_tolerance=listen.last_tolerance;
+                const double previous_rate=listen.last_rate;
+                const bool previous_near_end_pause_pending=listen.near_end_pause_pending;
+                const bool previous_near_end_pause_advanced=listen.near_end_pause_advanced;
                 if(DebugLoggingEnabled()) {
                     char line[1200];snprintf(line,sizeof(line),
                         "media_sample title=%s artist=%s key=%s pos=%.3f raw=%.3f duration=%.3f timeline_age=%.3f playing=%d prior=%.3f prior_duration=%.3f wall_delta=%.3f speed_config=%.3f speed_hook=%d rate=%.3f eligible=%d active=%zu ready=%zu client_seen=%d client_available=%d exact_identity=%d",
@@ -1079,6 +1085,18 @@ static DWORD WINAPI Worker(LPVOID) {
                         unsigned(listen.phase),unsigned(previous_phase),previous!=listen.identity && previous_instance==listen.generation,
                         static_cast<unsigned long long>(done.empty()?0:listen.completed_generation),listen.start_time,listen.wrap_time);
                     Log(line);
+                }
+                if(was_eligible && previous_instance!=listen.generation && done.empty()) {
+                    const auto previous_label=Utf8(current.artist)+" - "+Utf8(current.title);
+                    const auto next_label=Utf8(media.artist)+" - "+Utf8(media.title);
+                    char line[1800];snprintf(line,sizeof(line),
+                        "listen_transition_incomplete previous=%s next=%s previous_key=%s next_key=%s previous_generation=%llu generation=%llu previous_phase=%u previous_reject=%s prior=%.3f/%.3f prior_delta=%.3f expected=%.3f tolerance=%.3f rate=%.3f playing_before=%d near_end_pause_pending=%d near_end_pause_advanced=%d next=%.3f/%.3f playing_now=%d",
+                        previous_label.c_str(),next_label.c_str(),previous.c_str(),listen.identity.c_str(),
+                        static_cast<unsigned long long>(previous_instance),static_cast<unsigned long long>(listen.generation),
+                        unsigned(previous_phase),ListenRejectName(previous_reject),prior_position,prior_duration,
+                        observed_at-prior_time,previous_expected,previous_tolerance,previous_rate,prior_playing,
+                        previous_near_end_pause_pending,previous_near_end_pause_advanced,media.position,media.duration,media.playing);
+                    Log(line);QueueDiagnostic(line);
                 }
                 if(was_eligible && !listen.eligible && done.empty()) {
                     const auto identity=Utf8(current.artist)+" - "+Utf8(current.title);
