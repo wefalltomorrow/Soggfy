@@ -1,5 +1,36 @@
 # Engineering milestones
 
+## December 7 run 378 verification and live capture ownership evidence
+
+PR #64 head `5fbeab6e72ae54e5983beacf2a46b721229e7a34` (documentation-only, parent
+`09c24fee21d3dacae08e8f708546d26d1636c184`) passed all four jobs in
+[GitHub Actions run #378](https://github.com/wefalltomorrow/Soggfy/actions/runs/47631241711):
+native regressions, both seeded 20,000-iteration ASan/UBSan campaigns, and Windows
+regression/build/package checks. Independent verification passed for artifact 15979939595
+(3,388,578 bytes; SHA-256
+`0724c51aad60ef1dd4094a30640923656ba6afdcd8744092f4d2b3a2aeecdcff`) and the 35-member
+RC88 package (3,390,938 bytes; SHA-256
+`29f6dc7233516e4c889a303bb0ea6c804a6450f09df2f0ebd8aef20ea9c434a7`). The package
+`version.dll`, installed DLL, and module loaded by all seven running Spotify processes
+match at SHA-256
+`08EAF85B58EB2342336E78E085DA32BFB2450124FCFDB382F4F9E63B0E5C8A28`. Run #378 changes
+documentation only and therefore adds no new runtime code.
+
+The December 7 activity log records Pink Floyd — “Wish You Were Here” starting at
+03:23:08 UTC and Amen — “Lover - Found An Angel Club Mix” starting at 03:28:47 UTC.
+The capture log has an Ogg BOS for “Gold (feat. Yuna)” at 03:23:01 on context `15207998`,
+a “Wish You Were Here” BOS at 03:28:40 on context `9f65fb8`, and an EOS at 03:28:44 on
+context `15207998` with 1,505 pages, 6,401,064 bytes, and 338.466667 seconds of stream
+duration. The EOS line labels the current media as Pink Floyd at position 336.692/338.466
+seconds, but that label is sampled at finalization; it does not prove which playback
+instance owns the complete stream. No matching Pink Floyd `listen_complete`, publication,
+or `finished` record follows. This is unresolved live evidence of stream/playback ownership
+and completion association, not a confirmed saved capture. Do not infer completion from Ogg
+EOS alone or relax near-end completion thresholds without stronger instance-bound evidence.
+
+The run #378 CI and package checks pass, but the live acceptance gap remains. PR #64 stays
+open and unmerged; merge and official release remain separate gates.
+
 ## December 6 run 377 verification and live completion evidence
 
 PR #64 code head `09c24fee21d3dacae08e8f708546d26d1636c184` (parent
