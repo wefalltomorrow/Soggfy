@@ -72,27 +72,42 @@ class ClientPlaybackState {
     static_assert(std::atomic<std::uint64_t>::is_always_lock_free,"audio fence must be lock-free");
     std::mutex lock_;
     ClientPlayback snapshot_;
-    // Even = media permitted, odd = unknown/unsupported/remote content.
-    // Both edges advance the fence, so A -> ad -> A cannot reuse old events.
+    // Low bit: media blocked. Upper bits advance at every identity boundary.
     std::atomic<std::uint64_t> boundary_{0};
-    void SetBlocked(bool blocked) {
+    std::uint64_t AdvanceBoundary(bool blocked,bool identity_changed=false) {
         auto token=boundary_.load(std::memory_order_relaxed);
+        // Keep the blocked bit while advancing the generation. Track/instance
+        // changes must fence callbacks even when playback stays permitted.
+        if(identity_changed)token+=2;
         if(bool(token&1)!=blocked)++token;
-        snapshot_.boundary=token;boundary_.store(token,std::memory_order_release);
+        // Publish the fence first, so callbacks already in flight are stale
+        // before the new playback snapshot becomes visible.
+        boundary_.store(token,std::memory_order_release);
+        return token;
     }
 public:
     std::uint64_t Token() const {return boundary_.load(std::memory_order_acquire);}
     void Publish(ClientPlayback next,double now) {
         std::lock_guard<std::mutex> guard(lock_);
+        const bool identity_changed=snapshot_.seen
+            ? snapshot_.media.uri!=next.media.uri||snapshot_.instance!=next.instance
+            : !next.media.uri.empty()||!next.instance.empty();
+        const bool valid_time=std::isfinite(now)&&
+            (!snapshot_.seen||(std::isfinite(snapshot_.received)&&now>=snapshot_.received));
+        const double accepted_now=valid_time?now:
+            (snapshot_.seen&&std::isfinite(snapshot_.received)?snapshot_.received:0.);
+        next.available=next.available&&valid_time;
         next.identity_since=snapshot_.seen&&snapshot_.available==next.available&&
-            snapshot_.instance==next.instance&&snapshot_.media.uri==next.media.uri?snapshot_.identity_since:now;
-        next.seen=true;next.received=now;snapshot_=std::move(next);
-        SetBlocked(!snapshot_.available||!std::isfinite(now));
+            snapshot_.instance==next.instance&&snapshot_.media.uri==next.media.uri?snapshot_.identity_since:accepted_now;
+        next.seen=true;next.received=accepted_now;
+        next.boundary=AdvanceBoundary(!next.available,identity_changed);
+        snapshot_=std::move(next);
     }
     ClientPlayback Read(double now) {
         std::lock_guard<std::mutex> guard(lock_);
         if(snapshot_.seen&&(!std::isfinite(now)||now<snapshot_.received||now-snapshot_.received>3)) {
-            snapshot_.available=false;SetBlocked(true);
+            snapshot_.boundary=AdvanceBoundary(true);
+            snapshot_.available=false;
         }
         return snapshot_;
     }

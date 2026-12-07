@@ -133,9 +133,9 @@ int main(){
     assert(history::CurrentPlayback(&current));
     const auto client=history::client_playback.Read(double(GetTickCount64())/1000);
     assert(client.available&&client.instance=="1234567890abcdef1234567890abcdef"&&client.buffering==1);
-    assert(client.boundary==blocked_boundary+1&&client.position==0);
+    assert(client.boundary==blocked_boundary+3&&client.position==0);
     current={clear_message,wcslen(clear_message),nullptr};
-    assert(history::CurrentPlayback(&current)&&history::client_playback.Token()==blocked_boundary+2);
+    assert(history::CurrentPlayback(&current)&&history::client_playback.Token()==blocked_boundary+6);
 
     // Current quality is a fresh exact cached identity, not a historical setting.
     history::Media media; media.title=L"Song";media.artist=L"Artist";media.album=L"Album";media.duration=200;

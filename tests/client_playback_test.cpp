@@ -2,6 +2,7 @@
 #include "../native/ogg_history_core.h"
 #include <cassert>
 #include <cmath>
+#include <limits>
 #include <thread>
 #include <cstdio>
 using namespace history;
@@ -40,13 +41,36 @@ int main() {
     assert(!ParseClientPlayback(base+"&position=1.2.3",p));
     ClientPlaybackState state;
     assert(state.Token()==0&&!state.Read(10).seen);
-    state.Publish(p,10);assert(state.Token()==0&&state.Read(10).available);
-    state.Publish({},11);const auto blocked=state.Token();assert(blocked==1);
+    state.Publish(p,10);const auto first_identity=state.Token();
+    assert(first_identity==2&&state.Read(10).available);
+    state.Publish(p,10.5);assert(state.Token()==first_identity); // heartbeat is not a new instance
+    const auto old_track_event=state.Token(); // a queued event must expire at the next identity
+    auto next_track=p;next_track.media.uri="spotify:track:0000000000000000000002";
+    state.Publish(next_track,10.75);const auto next_track_boundary=state.Token();
+    assert(next_track_boundary==first_identity+2&&old_track_event!=next_track_boundary&&
+        state.Read(10.75).boundary==next_track_boundary);
+    auto replay=next_track;replay.instance="abcdefabcdefabcdefabcdefabcdefab";
+    state.Publish(replay,10.875);assert(state.Token()==next_track_boundary+2);
+    state.Publish({},11);const auto blocked=state.Token();assert((blocked&1)==1);
     state.Publish({},12);assert(state.Token()==blocked);
-    state.Publish(p,13);assert(state.Token()==2&&state.Read(16).available);
-    assert(!state.Read(16.001).available&&state.Token()==3);
-    state.Publish(p,20);assert(state.Token()==4);
-    assert(!state.Read(19).available&&state.Token()==5);
+    state.Publish(p,13);const auto resumed=state.Token();
+    assert(resumed==blocked+3&&state.Read(16).available);
+    assert(!state.Read(16.001).available&&state.Token()==resumed+1);
+    state.Publish(p,20);assert(state.Token()==resumed+2);
+    assert(!state.Read(19).available&&state.Token()==resumed+3);
+    ClientPlaybackState bad_clock;
+    bad_clock.Publish(p,std::numeric_limits<double>::quiet_NaN());
+    auto invalid_time=bad_clock.Read(5);
+    assert(!invalid_time.available&&(invalid_time.boundary&1)&&std::isfinite(invalid_time.received));
+    bad_clock.Publish(p,5);
+    assert(bad_clock.Read(5).available&&!(bad_clock.Token()&1));
+    ClientPlaybackState regressed_clock;
+    regressed_clock.Publish(p,20);
+    regressed_clock.Publish(p,19);
+    auto regressed=regressed_clock.Read(20);
+    assert(!regressed.available&&(regressed.boundary&1)&&regressed.received==20);
+    regressed_clock.Publish(p,21);
+    assert(regressed_clock.Read(21).available&&!(regressed_clock.Token()&1));
     // The reader must never observe a permitted snapshot with an odd fence.
     std::thread writer([&]{for(int i=0;i<10000;++i)state.Publish(i%2?p:ClientPlayback{},30);});
     for(int i=0;i<10000;++i){auto snap=state.Read(30);assert(!snap.available||!(snap.boundary&1));}

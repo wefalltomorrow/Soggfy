@@ -1,5 +1,23 @@
 # Engineering milestones
 
+## Floggfy v1.5.0 Windows x64 target audit — December 7, 2026
+
+Floggfy's current README says its Windows x64 development testing covered Spotify
+1.2.97 and 1.3.9 through 1.3.12; it names exact build 1.3.12.2781 for live
+startup, FLAC capture, and playlist extraction. This is the comparison target,
+not evidence of Soggfy compatibility. Soggfy's exact-build matrix is in
+`SPOTIFY_COMPATIBILITY.md`: only 1.3.1.234 is supported; 1.3.10.2586 remains
+an unsupported static capture candidate; 1.3.11.2657 and 1.3.12.2778 fail the
+current static gates; 1.3.12.2781 has not been audited. Exact upstream client
+builds for the 1.2.97 and 1.3.9 families are not identified in Floggfy's README.
+The 1.3.12.2778 audit cannot be used to claim 1.3.12.2781 support.
+
+The most recent CI run before the next code-bearing change is run #385 on PR head
+244b6563c3eeccff645e75f42be3ccbe49cf7c31; all four jobs passed. That result
+predates the local playback-boundary and timestamp-validation changes and does
+not verify them. Newer Spotify builds remain unsupported until Soggfy's exact
+binary, ABI, runtime ownership, transition, and teardown checks pass.
+
 ## December 7 run 384 verification and thirty-two completed live captures
 
 PR #64 documentation head 90850fb882700e7a779ad1233dd055cb1df8e487 (parent

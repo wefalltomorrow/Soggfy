@@ -1,5 +1,14 @@
 # Spotify client compatibility
 
+## Floggfy v1.5.0 compatibility target
+
+The upstream Windows x64 README lists development testing on Spotify 1.2.97,
+1.3.9, 1.3.10, 1.3.11, and 1.3.12. It names exact build 1.3.12.2781 for
+live startup, FLAC capture, and playlist-extraction checks. Treat these version
+families as the requested comparison target, not as evidence that Soggfy supports
+them or that every patch build in a family behaves identically. Record and audit
+an exact Spotify.dll identity before making any compatibility claim.
+
 Soggfy's private native hooks are build-sensitive. “The hook pattern matches”
 is not enough to claim compatibility: a supported client needs exact-binary
 identity, unique hook discovery, calling-convention/layout validation, capture
@@ -12,6 +21,17 @@ support has a separate decoder ABI gate.
 | 1.3.10.2586 | Static capture candidate only; unsupported and disabled by exact-build gate | Disabled; fails closed | Exact Spotify AB-signed DLL audited December 1, 2026 (44,297,600 bytes; SHA-256 `1828e414effc4a60a63c946fe304e2c208e7cfe499657fcfce52cc68c8b73a71`). Independent Python PE mapping found each of six capture signatures once in executable code, accepted function sizes and layout gaps. This mirrors the native scanner; the production C++ scanner was not run directly against this DLL. Runtime ABI/ownership remains unverified. Playback-speed discovery and pinned decoder checks fail. See the audit details below. |
 | 1.3.11.2657 | Unsupported; do not claim compatibility | Disabled; fails closed | Exact x64 client DLL audited November 30, 2026 (44,248,448 bytes; SHA-256 `d9ac71e4f5e411c26158c429fdce09b4b3027ee0b685c74f4d95efaba7531810`). All six Soggfy capture signatures had zero executable-section matches; playback-speed discovery and pinned decoder fingerprints failed. No Soggfy runtime trace. |
 | 1.3.12.2778 | Unsupported; do not claim compatibility | Disabled; fails closed | Exact x64 client DLL audited November 30, 2026 (46,671,232 bytes; SHA-256 `ac10967ba9a920243a1bec9db4f443283c41338c2df27f43c94dcdf1f78db3bd`). All six Soggfy capture signatures had zero executable-section matches; playback-speed discovery and pinned decoder fingerprints failed. No Soggfy runtime trace. |
+
+### Floggfy target-family status
+
+Floggfy v1.5.0 lists development testing on the 1.2.97 and 1.3.9–1.3.12
+families; its exact 1.3.12.2781 build is named for live checks. Soggfy's
+1.3.12.2778 audit is a different client build and cannot be carried forward
+to 1.3.12.2781. The exact upstream patch/build identities for 1.2.97 and 1.3.9
+are not specified in that README. Soggfy's 1.3.10.2586 is only a static capture
+candidate and remains unsupported; 1.3.11.2657 and 1.3.12.2778 fail Soggfy's
+current static gates. Every target remains unsupported until Soggfy-specific
+exact-binary, ABI, ownership, teardown, and live-runtime gates pass.
 
 ### December 1 production capture scanner check
 
