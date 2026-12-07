@@ -1,5 +1,19 @@
 # Engineering milestones
 
+## December 7 consumer diagnostics extension — awaiting CI and live validation
+
+The latest local runtime logs show several listen_complete events while an
+Ogg capture remained active, but no completed publication. The last decoder
+probe at 12:03 UTC observed no decoder calls while playback was paused. This is
+not fresh live-capture acceptance evidence.
+
+native/audio_history.cpp now adds five-second worker counters for stale
+capture epochs, queue-loss generations, Spotify client boundaries, filtered
+callbacks, missing Ogg/FLAC stream starts, and Ogg parse, replay, rejection,
+append, and EOS outcomes. The Windows-targeted source compile passes with
+-Wall -Wextra -Werror, and git diff --check passes. Full PR CI and an active
+playback run with the new counters are still required.
+
 ## December 7 CI run 387 — current PR head
 
 PR #64 head 685974dea88ae2eca92a2d25aafef2aa5ae97a05 passed all four jobs in

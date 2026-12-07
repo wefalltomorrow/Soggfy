@@ -742,6 +742,12 @@ static DWORD WINAPI SaveWorker(LPVOID) {
     return 0;
 }
 static DWORD WINAPI Worker(LPVOID) {
+    // Ogg counters describe parser decisions; the other counters cover queue filtering.
+    struct ConsumerDiagnostics {
+        uint64_t epoch_drops=0,loss_drops=0,boundary_drops=0;
+        uint64_t capture_filtered=0,missing_stream=0,parse_rejects=0;
+        uint64_t ogg_replays=0,ogg_rejects=0,ogg_appended=0,ogg_eos=0;
+    } consumer;
     LONG overflow=0;
     // Ogg sync and FLAC decoder pointers occupy distinct namespaces.
     std::map<std::pair<unsigned,uintptr_t>,std::unique_ptr<Capture>> active;
@@ -836,6 +842,9 @@ static DWORD WINAPI Worker(LPVOID) {
                     char line[180]; snprintf(line,sizeof(line),"FORMAT kind=%u matched=%d input_bytes=%llu prefix=%s",
                       s.format,s.matched,static_cast<unsigned long long>(s.input_length),prefix); Log(line); continue;
                 }
+                if(s.epoch!=epoch)++consumer.epoch_drops;
+                if(s.loss!=overflow)++consumer.loss_drops;
+                if(s.boundary!=client_boundary)++consumer.boundary_drops;
                 if(s.epoch!=epoch||s.loss!=overflow||s.boundary!=client_boundary)continue;
                 const auto key=std::make_pair(s.kind>=2?1u:0u,s.context);
                 if(quality_enabled.load(std::memory_order_relaxed)) {
@@ -848,7 +857,7 @@ static DWORD WINAPI Worker(LPVOID) {
                         case 6: quality.FlacEnd(s.context,false); break;
                     }
                 }
-                if(!enabled || !s.capture || s.epoch!=epoch) continue;
+                if(!enabled || !s.capture) {++consumer.capture_filtered;continue;}
                 if(s.kind>=2) {
                     auto found=active.find(key);
                     if(s.kind==2) {
@@ -864,7 +873,7 @@ static DWORD WINAPI Worker(LPVOID) {
                             s.format,nullptr,0,0);
                         active[key]=std::move(c); Log("FLAC decoder initialized; capture begins at compressed offset zero"); continue;
                     }
-                    if(found==active.end() || !found->second->lossless) continue;
+                    if(found==active.end() || !found->second->lossless) {++consumer.missing_stream;continue;}
                     Capture& c=*found->second;
                     if(!c.owner.Accept(s.owner)){
                         QueueStreamDump(c.dump_stream_id,c.epoch,true,"flac_rejected","rejected",1,nullptr,0,0);
@@ -921,6 +930,8 @@ static DWORD WINAPI Worker(LPVOID) {
                 Page page;
                 auto found=active.find(key);
                 if(!ParsePage(s.bytes,s.length,page)) {
+                    ++consumer.parse_rejects;
+                    ++consumer.ogg_rejects;
                     if(found!=active.end()) {
                         const Capture& capture=*found->second;
                         QueueStreamDump(capture.dump_stream_id,capture.epoch,false,"ogg_page","rejected",
@@ -930,6 +941,7 @@ static DWORD WINAPI Worker(LPVOID) {
                 }
 
                 if(found!=active.end()&&!found->second->owner.Accept(s.owner)) {
+                    ++consumer.ogg_rejects;
                     const Capture& capture=*found->second;
                     QueueStreamDump(capture.dump_stream_id,capture.epoch,false,"ogg_page","rejected",
                         0xfffffffeu,s.bytes,s.length,s.length);
@@ -943,6 +955,7 @@ static DWORD WINAPI Worker(LPVOID) {
                        found->second->stream.active &&
                        page.serial==found->second->stream.serial &&
                        page.sequence<found->second->stream.next) {
+                        ++consumer.ogg_replays;
                         const Capture& capture=*found->second;
                         QueueStreamDump(capture.dump_stream_id,capture.epoch,false,"ogg_page","replayed",
                             static_cast<unsigned>(Result::Replay),s.bytes,s.length,s.length);
@@ -965,7 +978,7 @@ static DWORD WINAPI Worker(LPVOID) {
                         Utf8(current.title).c_str(),current.position,current.raw_position,current.duration,playback_rate);
                     LogActivity("capture",line);QueueDiagnostic(line);
                 }
-                if(found==active.end()) continue;
+                if(found==active.end()) {++consumer.missing_stream;continue;}
                 Capture& c=*found->second;
                 const auto expected_seq=c.stream.next;
                 const auto expected_serial=c.stream.serial;
@@ -973,6 +986,7 @@ static DWORD WINAPI Worker(LPVOID) {
                 const auto prior_pages=c.stream.pages;
                 Result result=c.stream.Push(s.bytes,s.length);
                 if(result==Result::Replay) {
+                    ++consumer.ogg_replays;
                     QueueStreamDump(c.dump_stream_id,c.epoch,false,"ogg_page","replayed",
                         static_cast<unsigned>(result),s.bytes,s.length,s.length);
                     if(DebugLoggingEnabled()) {
@@ -985,6 +999,7 @@ static DWORD WINAPI Worker(LPVOID) {
                     continue;
                 }
                 if(result==Result::Invalid || result==Result::Ignore) {
+                    ++consumer.ogg_rejects;
                     QueueStreamDump(c.dump_stream_id,c.epoch,false,"ogg_page","rejected",
                         static_cast<unsigned>(result),s.bytes,s.length,s.length);
                     char line[1024];snprintf(line,sizeof(line),
@@ -1004,12 +1019,15 @@ static DWORD WINAPI Worker(LPVOID) {
                 for(const auto& item:ready) reserved+=item->data.capacity();
                 size_t available=reserved<memory_limit ? memory_limit-reserved : 0;
                 if(!c.data.Append(s.bytes,s.length,available)) {
+                    ++consumer.ogg_rejects;
                     QueueStreamDump(c.dump_stream_id,c.epoch,false,"ogg_capture_rejected","rejected",2,nullptr,0,0);
                     active.erase(found);
                     Log("capture memory limit reached; track discarded without scratch files"); continue;
                 }
+                ++consumer.ogg_appended;
                 c.bytes+=s.length;
                 if(result==Result::Complete) {
+                    ++consumer.ogg_eos;
                     c.finished=s.time;
                     char line[768]; snprintf(line,sizeof(line),
                       "ogg_eos ctx=%llx pages=%u bytes=%llu stream_duration=%.6f capture_seconds=%.3f media=%s media_pos=%.3f raw=%.3f media_duration=%.3f rate=%.3f ready_before=%zu",
@@ -1265,11 +1283,22 @@ static DWORD WINAPI Worker(LPVOID) {
                 size_t buffered=0;
                 for(const auto& item:active) buffered+=item.second->data.capacity();
                 for(const auto& item:ready) buffered+=item->data.capacity();
-                char line[900]; snprintf(line,sizeof(line),
-                  "status calls=%ld pages=%ld dropped=%ld active=%zu ready=%zu heard=%zu saved=%u title=%s pos=%.3f raw=%.3f duration=%.3f timeline_age=%.3f eligible=%d pending=%d rate=%.3f speed_config=%.3f speed_hook=%d buffered=%zu",
+                char line[1400]; snprintf(line,sizeof(line),
+                  "status calls=%ld pages=%ld dropped=%ld active=%zu ready=%zu heard=%zu saved=%u title=%s pos=%.3f raw=%.3f duration=%.3f timeline_age=%.3f eligible=%d pending=%d rate=%.3f speed_config=%.3f speed_hook=%d buffered=%zu consume_epoch_drop=%llu consume_loss_drop=%llu consume_boundary_drop=%llu consume_capture_filtered=%llu consume_missing_stream=%llu consume_ogg_parse_reject=%llu consume_ogg_replay=%llu consume_ogg_reject=%llu consume_ogg_appended=%llu consume_ogg_eos=%llu",
                   calls,pages,dropped,active.size(),ready.size(),heard.size(),saved_count.load(),Utf8(current.title).c_str(),
                   current.position,current.raw_position,current.duration,current.timeline_age,listen.eligible,listen.pending_start,
-                  playback_rate,preferences.playback_speed,PlaybackSpeedSupported(),buffered); Log(line); next_log=now+5;
+                  playback_rate,preferences.playback_speed,PlaybackSpeedSupported(),buffered,
+                  static_cast<unsigned long long>(consumer.epoch_drops),
+                  static_cast<unsigned long long>(consumer.loss_drops),
+                  static_cast<unsigned long long>(consumer.boundary_drops),
+                  static_cast<unsigned long long>(consumer.capture_filtered),
+                  static_cast<unsigned long long>(consumer.missing_stream),
+                  static_cast<unsigned long long>(consumer.parse_rejects),
+                  static_cast<unsigned long long>(consumer.ogg_replays),
+                  static_cast<unsigned long long>(consumer.ogg_rejects),
+                  static_cast<unsigned long long>(consumer.ogg_appended),
+                  static_cast<unsigned long long>(consumer.ogg_eos));
+                Log(line); consumer={}; next_log=now+5;
             }
             WaitForSingleObject(event,50);
         }
