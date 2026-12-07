@@ -1,5 +1,49 @@
 # Engineering milestones
 
+## December 7 run 384 verification and thirty-two completed live captures
+
+PR #64 documentation head 90850fb882700e7a779ad1233dd055cb1df8e487 (parent
+9ca39268f3ade4cfe99c47381a232e04c087a087) passed all four jobs in
+[GitHub Actions run #384](https://github.com/wefalltomorrow/Soggfy/actions/runs/47766419896):
+native regressions, both seeded 20,000-iteration ASan/UBSan campaigns, and Windows
+regression/build/package checks. Independent verification passed for Actions artifact
+16037891114 (3,393,497 bytes; SHA-256
+e4a8ea0dcec0e4a015fc93f530f5cec5bcc781679edf9aba380b07ad8471264c) and its
+35-member Soggfy-v3.0.0-rc.88-Windows-x64.zip package (3,396,034 bytes; SHA-256
+b2e3b188271a28093b1cc2e9e3dc5142943f2e950a7825f2622558d98ec22fae). ZIP integrity
+and safe unique paths, all seven manifest hashes, validation-helper binding, AMD64 PE32+
+metadata/imports, all 27 packaged source/text files against the exact head, embedded
+Classic UI checks, and exact head/parent/change scope passed. Run #384 changed only
+README.md and MILESTONES.md; the runtime code head remains
+718a0570467a1980f62b9a0751dd25988659b91e. These checks establish package integrity and
+provenance, not live Spotify acceptance.
+
+Five more outputs each logged listen_complete, successful publication, and finished.
+FFprobe independently confirmed MP3 audio at 44.1 kHz, stereo, 320 kbps, and embedded
+PNG artwork for each:
+
+| Capture | Duration | Bytes | SHA-256 |
+|---|---:|---:|---|
+| 28 | 389.863 s | 15,672,945 | B82749F6439DF0B9314AC6A1BDA900AAA83928C6808218E334B8638AFEADA31D |
+| 29 | 199.342 s | 8,073,532 | 3E559CE3C653AE07D393E2FA13A7E6A73128B4F69DBDFF45D8B04E064801680B |
+| 30 | 254.879 s | 10,333,602 | 49273CA16E548BBE898500B3765707E707BC83F013A9EB14FA76F68C85AC22B7 |
+| 31 | 334.853 s | 13,487,638 | 0E6517E72C8D8EC23966232F131C05FD009DF3A8BB95108E8113A8B9B5166C76 |
+| 32 | 196.375 s | 7,926,711 | 3316C72A9E0F3B3F3895E6A699832A17BB531DD447A874DB7D324175366A69B3 |
+
+These bring this acceptance session to 32 complete published captures. They still do not
+prove playback-instance ownership: several Ogg BOS/EOS records have different dynamic
+call-context IDs. After these five publications, a later listen_complete was followed by
+a stream-association failure about ten seconds later, with no publication. Diagnostics at
+07:14:31 UTC showed active playback, exact identity, and decoder progress, but one sample
+does not establish correct ownership across a transition.
+
+Playback-instance attribution through track/ad/DJ/interstitial transitions, callback
+completion and synchronized teardown across queued/running, cancellation, race, and failure
+paths, exact active-instance current-track skip, and end-to-end stalled-playback recovery
+remain open. Native podcast MP3 publication and saved-recording metadata refresh remain
+disabled pending adequate ownership and lifecycle evidence. PR #64 remains open and
+unmerged; merge and official release remain separate gates.
+
 ## December 7 run 383 verification and twenty-seven completed live captures
 
 PR #64 documentation head 9ca39268f3ade4cfe99c47381a232e04c087a087 (parent

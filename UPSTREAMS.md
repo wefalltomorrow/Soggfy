@@ -236,3 +236,21 @@ an isolated full release build and package verification passed as well. The
 functional source including this fix passed all four jobs in CI run 260; run
 261 independently verified the exact PR-head package and attached it to the
 public RC88 prerelease. Live-client acceptance remains separate.
+
+## December 7, 2026 Floggfy v1.5.0 review
+
+[Floggfy v1.5.0](https://github.com/Mainkill1/Floggfy/releases/tag/v1.5.0) adds
+layout presets, playlist extraction, improved existing-recording lookup, revised
+diagnostic/database locations, hook-status alerts, stronger update protection, and
+simpler packaging. Its README says development testing covered Spotify 1.2.97 and
+1.3.9–1.3.12; it specifically reports live startup, FLAC capture, and playlist
+extraction checks on 1.3.12.2781. These are upstream claims and do not establish
+Soggfy compatibility. See [FLOGGFY_20261207_REVIEW.md](FLOGGFY_20261207_REVIEW.md)
+for the source-level review and port decisions.
+
+The v1.5.0 discovery source validates mapped x64 image bounds, executable-section
+targets, runtime-function boundaries, signature uniqueness, and relationships between
+the decoded-output dispatcher and its playback-pump caller. This is a useful design
+reference, not a drop-in Soggfy hook: the callback ABI, decoder ownership, Spotify
+build, and teardown behavior still require Soggfy-specific proof. No production hook
+or updater policy from Floggfy v1.5.0 was copied or enabled by this review.
